@@ -48,7 +48,7 @@ class AgentTests(unittest.TestCase):
         out=normalize_news([article],now,symbol='ACME',company_names=['Acme Robotics, Inc.'])
         self.assertEqual(len(out),1)
     def test_news_outlook_uses_estimated_close_and_valid_citations(self):
-        content='{"estimated_close":101.25,"summary":"A company headline may help shares. [1]","historical_context":"Past one-day moves had a middle close near 100.50.","news_ids":[1]}'
+        content='{"estimated_close":101.25,"summary":"A company headline may help shares. [1]","reasons":["Company update may support demand. [1]"],"historical_context":"Past one-day moves had a middle close near 100.50.","risks":"The broader market may still pull the price lower.","news_ids":[1]}'
         outlook=parse_news_outlook(content,{'reference_price':100.0},[{'id':1}])
         self.assertEqual(outlook['estimated_close'],101.25)
         self.assertEqual(outlook['direction'],'up')

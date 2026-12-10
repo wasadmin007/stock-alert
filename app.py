@@ -1,4 +1,5 @@
 import json
+import os
 import streamlit as st
 from agent import REPORTS, analyze, news_mentions_symbol, parse_symbols, save_report
 from monitor import evaluate
@@ -38,16 +39,23 @@ def load_latest_reports():
 
 st.title('Stock intelligence', icon=':material/monitoring:')
 st.caption('US equities · latest completed session · research context, not trading advice')
+try:
+    ollama_base_url = st.secrets.get('OLLAMA_BASE_URL', os.getenv('OLLAMA_BASE_URL'))
+    ollama_api_key = st.secrets.get('OLLAMA_API_KEY', os.getenv('OLLAMA_API_KEY'))
+except Exception:
+    ollama_base_url = os.getenv('OLLAMA_BASE_URL')
+    ollama_api_key = os.getenv('OLLAMA_API_KEY')
+ollama_base_url = ollama_base_url or 'http://127.0.0.1:11434'
 with st.sidebar:
     stocks = st.text_input('Watchlist', 'NVDA, AMD, MSFT, GOOGL')
     enabled = st.checkbox(
         'Use local Ollama for news-based estimate',
         value=False,
-        help='Requires Ollama running on this computer. The estimate uses matched headlines and historical price data.',
+        help='Local runs use Ollama on this computer. Streamlit Cloud needs a remotely reachable Ollama server configured in app secrets.',
     )
     model = st.text_input('Installed Ollama model', 'qwen2.5:7b', disabled=not enabled)
     run = st.button('Analyze watchlist', type='primary', icon=':material/refresh:', width='stretch')
-    st.caption('Enable Ollama to get a headline-based estimate. Otherwise, only historical context is shown.')
+    st.caption('For Streamlit Cloud, configure OLLAMA_BASE_URL in app secrets to point to a remote Ollama server. Otherwise, only historical context is shown.')
 
 try:
     symbols = parse_symbols(stocks)
@@ -74,7 +82,12 @@ if run and symbols:
     for symbol in symbols:
         with st.spinner(f'Analyzing {symbol}…'):
             try:
-                report = analyze(symbol, model if enabled else None)
+                report = analyze(
+                    symbol,
+                    model if enabled else None,
+                    ollama_base_url=ollama_base_url,
+                    ollama_api_key=ollama_api_key,
+                )
                 save_report(report)
                 reports[symbol] = report
             except Exception as exc:
@@ -137,8 +150,9 @@ if symbols:
                             st.info(message, icon=':material/trending_flat:')
                     else:
                         st.info(
-                            'News-based estimate not available. Enable local Ollama in the sidebar and analyze this watchlist. '
-                            'Historical-only estimates are in the analysis details below.',
+                            'News-based estimate not available. If this app is on Streamlit Cloud, its local Ollama address points to the cloud server, not your computer. '
+                            'Configure OLLAMA_BASE_URL in Streamlit app secrets with a reachable remote Ollama server, then analyze again. '
+                            'Historical scenarios are still available in the analysis details below.',
                             icon=':material/info:',
                         )
                     day_scenario = metrics['horizons']['1']

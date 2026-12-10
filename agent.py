@@ -180,7 +180,7 @@ def parse_news_outlook(content, metrics, news):
     }
 
 
-def ai_analysis(symbol, news, metrics, model):
+def ai_analysis(symbol, news, metrics, model, ollama_base_url=None, api_key=None):
     if not news:
         return None, None, 'No ticker-specific recent news; a news-based estimate is unavailable.'
     prompt = (
@@ -196,7 +196,16 @@ def ai_analysis(symbol, news, metrics, model):
         'This is an experimental estimate, not a reliable or validated forecast. Do not give trading recommendations or invent facts.')
     data = json.dumps({'symbol':symbol,'news':news,'metrics':metrics}, ensure_ascii=False, allow_nan=False)
     try:
-        r = requests.post('http://127.0.0.1:11434/api/chat', json={'model':model,'stream':False,'messages':[{'role':'system','content':prompt},{'role':'user','content':data}], 'options':{'temperature':0.1}}, timeout=240)
+        base_url = (ollama_base_url or 'http://127.0.0.1:11434').rstrip('/')
+        if not base_url.startswith(('http://', 'https://')):
+            raise ValueError('Ollama base URL must start with http:// or https://')
+        headers = {'Authorization': f'Bearer {api_key}'} if api_key else None
+        r = requests.post(
+            f'{base_url}/api/chat',
+            json={'model':model,'stream':False,'messages':[{'role':'system','content':prompt},{'role':'user','content':data}], 'options':{'temperature':0.1}},
+            headers=headers,
+            timeout=240,
+        )
         r.raise_for_status()
         content = r.json()['message']['content']
         outlook = parse_news_outlook(content, metrics, news)
@@ -213,7 +222,7 @@ def ai_analysis(symbol, news, metrics, model):
         return None, None, f'Local AI unavailable or returned an unusable estimate: {exc}'
 
 
-def analyze(symbol, model=None):
+def analyze(symbol, model=None, ollama_base_url=None, ollama_api_key=None):
     import yfinance as yf
     now = datetime.now(timezone.utc)
     expected = last_completed_session(now)
@@ -243,7 +252,10 @@ def analyze(symbol, model=None):
         news = []
         warnings.append(f'News provider failed: {exc}')
     if not news: warnings.append('No usable recent headlines returned. This does not imply low risk.')
-    ai, news_outlook, err = ai_analysis(symbol, news, metrics, model) if model else (None, None, None)
+    ai, news_outlook, err = (
+        ai_analysis(symbol, news, metrics, model, ollama_base_url, ollama_api_key)
+        if model else (None, None, None)
+    )
     if err: warnings.append(err)
     return dict(symbol=symbol, company_names=company_names, generated_utc=now.isoformat(), price_session=str(actual), metrics=metrics, news=news, ai=ai, news_outlook=news_outlook, warnings=warnings)
 
