@@ -1,0 +1,213 @@
+{
+  "symbol": "MSFT",
+  "generated_utc": "2026-12-10T21:12:40.607945+00:00",
+  "price_session": "2026-12-10",
+  "metrics": {
+    "reference_price": 441.6000061035156,
+    "adjusted_close": 441.6000061035156,
+    "ma20": 485.99533996582034,
+    "ma50": 511.78242736816406,
+    "rsi": 32.28804655848134,
+    "volume_ratio": 0.8391734354984801,
+    "volatility_annualized_pct": 33.11450709138878,
+    "five_day_return_pct": -5.461236121691382,
+    "last_return_pct": -3.557624762232292,
+    "flags": [
+      "Adjusted close below 20-session average",
+      "Adjusted close below 50-session average",
+      "Lost at least 5% in last five sessions"
+    ],
+    "horizons": {
+      "1": {
+        "sessions": 1,
+        "threshold_pct": 5.0,
+        "observations": 252,
+        "sharp_decline_frequency_pct": 0.3968253968253968,
+        "sharp_rise_frequency_pct": 1.5873015873015872,
+        "positive_frequency_pct": 48.41269841269841,
+        "median_return_pct": -0.05718796693569006,
+        "direction": "down",
+        "low": 431.5831210861481,
+        "median": 441.3474640380371,
+        "high": 451.6079686524281
+      },
+      "5": {
+        "sessions": 5,
+        "threshold_pct": 10.0,
+        "observations": 252,
+        "sharp_decline_frequency_pct": 1.1904761904761905,
+        "sharp_rise_frequency_pct": 3.968253968253968,
+        "positive_frequency_pct": 47.22222222222222,
+        "median_return_pct": -0.3193019681721643,
+        "direction": "down",
+        "low": 417.55606846322013,
+        "median": 440.18996859257874,
+        "high": 462.1567235972927
+      }
+    }
+  },
+  "news": [
+    {
+      "id": 1,
+      "title": "The Walton Family’s Walton Investment Team Reported a $6.5 Billion 13F Portfolio Across Just 23 Positions, Up 4.6% From the Prior Quarter",
+      "source": "24/7 Wall St.",
+      "published": "2026-12-10T20:33:07+00:00",
+      "url": "https://247wallst.com/investing/2026/12/10/the-walton-familys-walton-investment-team-reported-a-6-5-billion-13f-portfolio-across-just-23-positions-up-4-6-from-the-prior-quarter/",
+      "summary": "The family behind Walmart manages billions in public markets, yet the filing reads less like a stock picker's playbook and more like something an ordinary saver could copy. What does the Walton office actually own, and what does it skip?"
+    },
+    {
+      "id": 2,
+      "title": "I’m 58, Took Microsoft’s Buyout and Retire Dec. 31 With $400,000 of Company Stock in My 401(k). Should I Roll It Into an IRA?",
+      "source": "24/7 Wall St.",
+      "published": "2026-12-10T20:17:00+00:00",
+      "url": "https://247wallst.com/investing/2026/12/10/im-58-took-microsofts-buyout-and-retire-dec-31-with-400000-of-company-stock-in-my-401k-should-i-roll-it-into-an-ira/",
+      "summary": "A 58-year-old who took Microsoft's buyout has $400,000 of company stock in her 401(k) that cost $80,000. Taken out as shares, the $320,000 gain is taxed at 15%. Rolled into an IRA with everything else, it is taxed later as income: $28,800 more at a 24% rate."
+    },
+    {
+      "id": 3,
+      "title": "Fund Favorite Aramark Joins Nvidia, Amazon On Fortune AIQ 75",
+      "source": "Investor's Business Daily",
+      "published": "2026-12-10T19:41:16+00:00",
+      "url": "https://www.investors.com/research/ibd-stock-analysis/aramark-armk-stock-joins-nvidia-amazon-fortune-aiq-75/?src=A00220&yptr=yahoo",
+      "summary": "While Nvidia, Amazon and other tech giants joined Aramark on Fortune's AIQ 75, top funds feasted on the food services giant."
+    },
+    {
+      "id": 4,
+      "title": "Billionaire Cliff Asness’ AQR Capital Management Reported a $337 Billion 13F Portfolio, Up Nearly 18% From the Prior Quarter",
+      "source": "24/7 Wall St.",
+      "published": "2026-12-10T19:38:28+00:00",
+      "url": "https://247wallst.com/investing/2026/12/10/billionaire-cliff-asness-aqr-capital-management-reported-a-337-billion-13f-portfolio-up-nearly-18-from-the-prior-quarter/",
+      "summary": "AQR's rules-based machine spreads money across thousands of stocks, yet five AI-linked giants dominate its book. Behind the growth numbers sit steep valuations, federal investigations, and a snapshot that may already be out of date."
+    },
+    {
+      "id": 5,
+      "title": "Musk Says the Data Center Debt Crisis Is “Already Here.” That’s Bad News for CoreWeave and Nebius",
+      "source": "TIKR",
+      "published": "2026-12-10T18:24:53+00:00",
+      "url": "https://www.tikr.com/blog/musk-says-the-data-center-debt-crisis-is-already-here-thats-bad-news-for-coreweave-and-nebius?ref=yahoofinance&tlnk=yf-261210-422p45hf",
+      "summary": "Key TakeawaysSpaceX CEO Elon Musk said a debt crisis is “Already here,” right after saying there is “little hope” for data center builders that aren’t investment grade and lack other major sources of income. CoreWeave and Nebius both borrowed heavily to build AI data centers, and neither has a Meta-sized cash machine behind it."
+    },
+    {
+      "id": 6,
+      "title": "Stock market sell-off wipes $1.5 trillion off Wall Street as Nvidia sinks to November low",
+      "source": "Yahoo Finance",
+      "published": "2026-12-10T17:52:29+00:00",
+      "url": "https://finance.yahoo.com/markets/article/stock-market-sell-off-wipes-15-trillion-off-wall-street-as-nvidia-sinks-to-november-low-185226768.html",
+      "summary": "Nearly every S&P 500 stock is falling as inflation and turmoil at Nvidia weigh on Wall Street."
+    },
+    {
+      "id": 7,
+      "title": "Microsoft Quadrupled Its Anthropic Stake—Now Its Own Cash Cow Is in the Crosshairs",
+      "source": "24/7 Wall St.",
+      "published": "2026-12-10T17:45:33+00:00",
+      "url": "https://247wallst.com/investing/2026/12/10/microsoft-quadrupled-its-anthropic-stake-now-its-own-cash-cow-is-in-the-crosshairs/",
+      "summary": "Microsoft bankrolls Anthropic and rents it the servers, yet Claude's agents are learning to do the work that Microsoft's lucrative per-seat software depends on. Which side of this partnership comes out ahead when the bills come due?"
+    },
+    {
+      "id": 8,
+      "title": "Bank of America spots familiar danger in Big Tech spending",
+      "source": "TheStreet",
+      "published": "2026-12-10T17:17:00+00:00",
+      "url": "https://www.thestreet.com/investing/stocks/bank-of-america-spots-familiar-danger-in-big-tech-spending",
+      "summary": "A familiar pattern is emerging, but this time the stakes may be different."
+    },
+    {
+      "id": 9,
+      "title": "Money Problems at Nvidia-Backed Nscale Throw a Wrench in Its IPO Plans",
+      "source": "Barrons.com",
+      "published": "2026-12-10T17:13:00+00:00",
+      "url": "https://www.barrons.com/articles/nscale-ipo-nvidia-anthropic-data-center-financing-83361a4d?siteid=yhoof2&yptr=yahoo",
+      "summary": "The AI cloud provider is pausing work on a West Virginia data center tied to a $44.6 billion deal with Anthropic."
+    },
+    {
+      "id": 10,
+      "title": "Anthropic CEO Admitted to Approving Book Piracy, Publishers Claim in $3 Billion Lawsuit",
+      "source": "decrypt",
+      "published": "2026-12-10T17:06:15+00:00",
+      "url": "https://decrypt.co/384949/anthropic-ceo-book-piracy-3-billion-lawsuit",
+      "summary": "Music publishers allege Dario Amodei personally authorized downloading pirated material containing copyrighted musical compositions, with potential damages exceeding $107 million for the torrenting claims alone."
+    },
+    {
+      "id": 11,
+      "title": "Investing in software? Watch this first.",
+      "source": "My First Million",
+      "published": "2026-12-10T16:38:17+00:00",
+      "url": "https://myfirstmillion.videonest.co/videos/2586338/investing-in-software-watch-this-first-ycjqoIIt75",
+      "summary": "AI can clone Excel in 50 hours. By 2031, Andrew Wilkinson thinks it takes 8 seconds. Investing in software? He says it's a bad idea right now.No more small boy spreadsheets, build your business on the free HubSpot CRM: https://mfmpod.link/hrdFor more quality videos subscribe here → https://tinyurl.com/46rjnckx🔔 Turn on notifications to stay updated with new uploads"
+    },
+    {
+      "id": 12,
+      "title": "Opinion: “A 20 Trailing Multiple on 500” Puts the S&P at 10,000 in 2030, per David Bianco",
+      "source": "TIKR",
+      "published": "2026-12-10T16:17:21+00:00",
+      "url": "https://www.tikr.com/blog/opinion-a-20-trailing-multiple-on-500-puts-the-sp-at-10000-in-2030-per-david-bianco?ref=yahoofinance&tlnk=yf-261210-r6qwf363",
+      "summary": "Key TakeawaysDWS’s David Bianco expects $500 of S&P 500 earnings in 2030. At 20x trailing earnings, that puts the index at 10,000, about 38% above its Dec."
+    },
+    {
+      "id": 13,
+      "title": "Opinion: At 20x Earnings, the S&P “Is Going to Get to 10,000” by End of Next Year: Dan Greenhaus",
+      "source": "TIKR",
+      "published": "2026-12-10T16:14:55+00:00",
+      "url": "https://www.tikr.com/blog/opinion-at-20x-earnings-the-sp-is-going-to-get-to-10000-by-end-of-next-year-dan-greenhaus?ref=yahoofinance&tlnk=yf-261210-7cwh298j",
+      "summary": "Key TakeawaysDan Greenhaus said on CNBC’s Closing Bell that a return to 20x earnings would take the S&P 500 to 10,000 by the end of 2027. At 20x, 10,000 needs $500 of forward earnings per share, about 18% more than the $425 he wants earnings to hold."
+    },
+    {
+      "id": 14,
+      "title": "Prediction: This Could Be One of the Best Stocks to Own Through 2030",
+      "source": "24/7 Wall St.",
+      "published": "2026-12-10T15:47:12+00:00",
+      "url": "https://247wallst.com/investing/2026/12/10/prediction-this-could-be-one-of-the-best-stocks-to-own-through-2030-2/",
+      "summary": "Microsoft's Azure is growing nearly 50% and a $677 billion backlog keeps swelling, yet the stock keeps sliding. Heavy AI spending has spooked investors, and one steep valuation puzzle decides whether a four-year comeback is even possible."
+    },
+    {
+      "id": 15,
+      "title": "Auterion raises $150 million to make military drone software",
+      "source": "Axios",
+      "published": "2026-12-10T15:34:26+00:00",
+      "url": "https://www.axios.com/2026/12/10/auterion-drone-software#utm_source=yahoo_finance&utm_medium=partner&utm_campaign=subs-partner-yahoo-finance-AI",
+      "summary": "Auterion, an Arlington, Virginia-based provider of software and avionics for military drones, raised $150 million in Series C funding led by Valor Equity Partners at a $1.75 billion post-money valuation."
+    },
+    {
+      "id": 16,
+      "title": "Fidelity Built an ETF for Investors Who Hate Big Swings. It Has Averaged About 13% a Year Since 2016 for a 0.15% Fee",
+      "source": "24/7 Wall St.",
+      "published": "2026-12-10T15:33:49+00:00",
+      "url": "https://247wallst.com/investing/etf/2026/12/10/fidelity-built-an-etf-for-investors-who-hate-big-swings-it-has-averaged-about-13-a-year-since-2016-for-a-0-15-fee/",
+      "summary": "Most retirees who want a smoother ride reach for the same famous low-volatility fund. A rival fund charges the same fee, yet its top holdings look suspiciously like the S&P 500, and that raises a question about how defensive it really is."
+    },
+    {
+      "id": 17,
+      "title": "Is IBM Stock Priced Right Against Its Peers?",
+      "source": "Trefis",
+      "published": "2026-12-10T15:33:08+00:00",
+      "url": "https://www.trefis.com/stock/ibm/articles/633557/is-ibm-stock-priced-right-against-its-peers/2026-12-10",
+      "summary": "International Business Machines stock costs more for each dollar of profit than any of its five big peers, a group that includes Microsoft and Accenture. Yet IBM's sales are growing more slowly than all but one of them. If you own IBM or are weighing it, the question is what you are getting for that higher price."
+    },
+    {
+      "id": 18,
+      "title": "Oracle Before Q2 Earnings: Should You Buy, Sell or Hold the Stock?",
+      "source": "Zacks",
+      "published": "2026-12-10T15:29:00+00:00",
+      "url": "https://finance.yahoo.com/markets/stocks/articles/oracle-q2-earnings-buy-sell-152900152.html",
+      "summary": "ORCL heads into fiscal Q2 earnings with surging AI cloud demand, expected EPS declines and mounting financing costs. Is now the right time to buy the stock?"
+    },
+    {
+      "id": 19,
+      "title": "Nebius’ IR Head on Nvidia: “There’s No Guarantees, Backstop, Revenue Share.” Nvidia’s 10-Q Can Check That",
+      "source": "TIKR",
+      "published": "2026-12-10T15:21:09+00:00",
+      "url": "https://www.tikr.com/blog/nebius-ir-head-on-nvidia-theres-no-guarantees-backstop-revenue-share-nvidias-10-q-can-check-that?ref=yahoofinance&tlnk=yf-261210-c9jg34f5",
+      "summary": "Key TakeawaysNebius head of investor relations Gili Naftalovich said on Dec. 2 that Nvidia gives Nebius “no guarantees, backstop, revenue share,” a week before Nvidia filed its delayed 10-Q."
+    },
+    {
+      "id": 20,
+      "title": "AMD, Marvell, and TSMC Could Be Setting Up for a Massive AI Rally Before Year-End",
+      "source": "24/7 Wall St.",
+      "published": "2026-12-10T15:17:30+00:00",
+      "url": "https://247wallst.com/investing/2026/12/10/amd-marvell-and-tsmc-could-be-setting-up-for-a-massive-ai-rally-before-year-end/",
+      "summary": "Three chip stocks each control a different layer of every AI data center, and Wall Street already expects big gains from all of them. The valuation math behind 2027 shows which targets look realistic and which one has already been surpassed."
+    }
+  ],
+  "ai": null,
+  "warnings": []
+}

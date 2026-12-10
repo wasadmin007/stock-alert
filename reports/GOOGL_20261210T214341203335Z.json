@@ -1,0 +1,101 @@
+{
+  "symbol": "GOOGL",
+  "generated_utc": "2026-12-10T21:43:40.850597+00:00",
+  "price_session": "2026-12-10",
+  "metrics": {
+    "reference_price": 271.9800109863281,
+    "adjusted_close": 271.9800109863281,
+    "ma20": 283.75855865478513,
+    "ma50": 306.23773681640625,
+    "rsi": 38.674050487860676,
+    "volume_ratio": 0.8855199739912518,
+    "volatility_annualized_pct": 47.755629957302084,
+    "five_day_return_pct": -6.691627098229958,
+    "last_return_pct": -3.7375229132955767,
+    "flags": [
+      "Adjusted close below 20-session average",
+      "Adjusted close below 50-session average",
+      "Lost at least 5% in last five sessions"
+    ],
+    "horizons": {
+      "1": {
+        "sessions": 1,
+        "threshold_pct": 5.0,
+        "observations": 252,
+        "sharp_decline_frequency_pct": 0.7936507936507936,
+        "sharp_rise_frequency_pct": 1.984126984126984,
+        "positive_frequency_pct": 48.01587301587302,
+        "median_return_pct": -0.07475218638169912,
+        "direction": "down",
+        "low": 265.61056853981864,
+        "median": 271.7766999815947,
+        "high": 277.35617676628823
+      },
+      "5": {
+        "sessions": 5,
+        "threshold_pct": 10.0,
+        "observations": 252,
+        "sharp_decline_frequency_pct": 2.7777777777777777,
+        "sharp_rise_frequency_pct": 3.968253968253968,
+        "positive_frequency_pct": 48.80952380952381,
+        "median_return_pct": -0.16687218591384112,
+        "direction": "down",
+        "low": 253.9598443001335,
+        "median": 271.52615199674653,
+        "high": 287.44997447163115
+      }
+    }
+  },
+  "news": [
+    {
+      "id": 1,
+      "title": "Is Alphabet (GOOGL) Fully Valued After Its MIT Quantum Deal And Gemini Push?",
+      "source": "Simply Wall St.",
+      "published": "2026-12-10T19:10:08+00:00",
+      "url": "https://finance.yahoo.com/markets/stocks/articles/alphabet-googl-fully-valued-mit-191008279.html",
+      "summary": "Alphabet (GOOGL) has moved its quantum ambitions into paying-customer territory by signing a multiyear deal to install and run an on-site quantum computer for MIT that is scheduled to start operating in 2028. The quantum deal lands at a tricky moment for Alphabet shareholders. The share price has slipped over the past quarter, with a 90 day share price return of 15.05% and a year to date decline of 10.35%. At the same time, the 3 year total shareholder return of 115.32% and 5 year total..."
+    },
+    {
+      "id": 2,
+      "title": "Coinbase Stocks Fall 4.23% as Bitcoin Slides Back Below $48,000",
+      "source": "GuruFocus.com",
+      "published": "2026-12-10T19:02:09+00:00",
+      "url": "https://finance.yahoo.com/markets/crypto/articles/coinbase-stocks-fall-4-23-190209946.html",
+      "summary": "The decline reverses a 9% jump the previous session, when a Google research report eased fears that quantum computing threatens crypto."
+    },
+    {
+      "id": 3,
+      "title": "Quantum computers could crack bitcoin in just 21 seconds, Google says",
+      "source": "The Independent",
+      "published": "2026-12-10T17:33:21+00:00",
+      "url": "https://www.independent.co.uk/tech/quantum-computer-bitcoin-google-crypto-b3100510.html",
+      "summary": "‘My guess is that vulnerable systems will have transitioned to post-quantum cryptography well before this attack could be used,’ researcher says"
+    },
+    {
+      "id": 4,
+      "title": "DoorDash expands futuristic delivery service to millions more Americans",
+      "source": "TheStreet",
+      "published": "2026-12-10T17:33:00+00:00",
+      "url": "https://www.thestreet.com/retail/doordash-alphabet-wing-expands-futuristic-delivery-service-drone-to-millions-more-americans",
+      "summary": "The food delivery giant is expanding its partnership with Alphabet, bringing a different delivery service to 10 new cities."
+    },
+    {
+      "id": 5,
+      "title": "$10,000 in Apple Stock vs. $10,000 in Alphabet: Which Could Be Worth More by 2030?",
+      "source": "24/7 Wall St.",
+      "published": "2026-12-10T17:17:27+00:00",
+      "url": "https://247wallst.com/investing/2026/12/10/10000-in-apple-stock-vs-10000-in-alphabet-which-could-be-worth-more-by-2030/",
+      "summary": "One megacap just posted a record year and sits near its high, while the other is down for 2026 despite a cloud business that doubled. A five-year model puts the same $10,000 on very different paths, and the confidence scores tell a surprising story."
+    },
+    {
+      "id": 6,
+      "title": "Musk: “They’re Running Out of Math Puzzles That AI Can’t Solve.” Good News for SpaceX’s Grok",
+      "source": "TIKR",
+      "published": "2026-12-10T17:15:39+00:00",
+      "url": "https://www.tikr.com/blog/musk-theyre-running-out-of-math-puzzles-that-ai-cant-solve-good-news-for-spacexs-grok?ref=yahoofinance&tlnk=yf-261210-xvghj7mh",
+      "summary": "Key TakeawaysElon Musk said this week that the set of math problems AI can’t solve is now smaller than the set it can. SpaceX gets paid whether Grok leads or rivals like Anthropic and Alphabet rent its compute."
+    }
+  ],
+  "ai": null,
+  "warnings": []
+}

@@ -1,0 +1,64 @@
+import unittest
+from datetime import datetime, timezone
+import pandas as pd
+import numpy as np
+from agent import normalize_news, parse_news_outlook, parse_symbols, statistics
+
+class AgentTests(unittest.TestCase):
+    def test_historical_scenarios(self):
+        closes = 100 * 1.002 ** np.arange(300)
+        report = statistics(pd.DataFrame({'Close':closes,'Volume':[1000]*300}), reference=200)
+        self.assertAlmostEqual(report['horizons']['1']['median'],200.4)
+        self.assertAlmostEqual(report['horizons']['5']['median'],200*1.002**5)
+        self.assertEqual(report['horizons']['1']['sharp_decline_frequency_pct'],0)
+        self.assertEqual(report['horizons']['5']['observations'],252)
+    def test_declining(self):
+        closes = 100 * .94 ** np.arange(100)
+        report = statistics(pd.DataFrame({'Close':closes}))
+        self.assertEqual(report['horizons']['1']['sharp_decline_frequency_pct'],100)
+        self.assertEqual(report['horizons']['5']['sharp_decline_frequency_pct'],100)
+        self.assertEqual(report['horizons']['1']['direction'],'down')
+    def test_flat(self):
+        report=statistics(pd.DataFrame({'Close':[100]*90}))
+        self.assertEqual(report['rsi'],50)
+        self.assertEqual(report['horizons']['1']['direction'],'flat')
+    def test_news(self):
+        now=datetime(2026,12,10,tzinfo=timezone.utc)
+        article={'content':{'title':'Example','pubDate':'2026-12-09T12:00:00Z','provider':{'displayName':'Publisher'},'canonicalUrl':{'url':'https://example.com'}}}
+        old={'title':'Old','providerPublishTime':1}
+        out=normalize_news([article,article,old],now)
+        self.assertEqual(len(out),1)
+        self.assertEqual(out[0]['source'],'Publisher')
+    def test_news_is_limited_to_selected_stock(self):
+        now=datetime(2026,12,10,tzinfo=timezone.utc)
+        relevant={'title':'Nvidia announces new data center chip','pubDate':'2026-12-09T12:00:00Z'}
+        unrelated={'title':'Amazon expands cloud services','pubDate':'2026-12-09T12:00:00Z'}
+        wrong_related={'title':'Nvidia market update','pubDate':'2026-12-09T12:00:00Z','relatedTickers':['AMD']}
+        out=normalize_news([relevant,unrelated,wrong_related],now,symbol='NVDA')
+        self.assertEqual([item['title'] for item in out],[relevant['title']])
+    def test_unknown_ticker_uses_related_ticker_metadata(self):
+        now=datetime(2026,12,10,tzinfo=timezone.utc)
+        matching={'content':{'title':'Company announces results','pubDate':'2026-12-09T12:00:00Z','relatedTickers':[{'symbol':'AAPL'}]}}
+        unrelated={'content':{'title':'Company announces results','pubDate':'2026-12-09T12:00:00Z','relatedTickers':[{'symbol':'MSFT'}]}}
+        out=normalize_news([matching,unrelated],now,symbol='AAPL')
+        self.assertEqual([item['title'] for item in out],[matching['content']['title']])
+    def test_unknown_ticker_uses_discovered_company_name(self):
+        now=datetime(2026,12,10,tzinfo=timezone.utc)
+        article={'title':'Acme Robotics wins a major contract','pubDate':'2026-12-09T12:00:00Z'}
+        out=normalize_news([article],now,symbol='ACME',company_names=['Acme Robotics, Inc.'])
+        self.assertEqual(len(out),1)
+    def test_news_outlook_uses_estimated_close_and_valid_citations(self):
+        content='{"estimated_close":101.25,"summary":"A company headline may help shares. [1]","historical_context":"Past one-day moves had a middle close near 100.50.","news_ids":[1]}'
+        outlook=parse_news_outlook(content,{'reference_price':100.0},[{'id':1}])
+        self.assertEqual(outlook['estimated_close'],101.25)
+        self.assertEqual(outlook['direction'],'up')
+        self.assertAlmostEqual(outlook['change_pct'],1.25)
+    def test_news_outlook_rejects_unknown_citations(self):
+        content='{"estimated_close":101,"summary":"Headline [9]","historical_context":"Past moves were mixed.","news_ids":[9]}'
+        with self.assertRaises(ValueError):
+            parse_news_outlook(content,{'reference_price':100.0},[{'id':1}])
+    def test_tickers(self):
+        self.assertEqual(parse_symbols('nvda, AMD NVDA'),['NVDA','AMD'])
+        with self.assertRaises(ValueError): parse_symbols('../NVDA')
+
+if __name__=='__main__': unittest.main()

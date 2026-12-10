@@ -1,0 +1,213 @@
+{
+  "symbol": "GOOGL",
+  "generated_utc": "2026-12-10T21:12:41.178392+00:00",
+  "price_session": "2026-12-10",
+  "metrics": {
+    "reference_price": 271.9800109863281,
+    "adjusted_close": 271.9800109863281,
+    "ma20": 283.75855865478513,
+    "ma50": 306.23773681640625,
+    "rsi": 38.67405039993145,
+    "volume_ratio": 0.8304126537262754,
+    "volatility_annualized_pct": 47.755629957302084,
+    "five_day_return_pct": -6.691627098229958,
+    "last_return_pct": -3.7375229132955767,
+    "flags": [
+      "Adjusted close below 20-session average",
+      "Adjusted close below 50-session average",
+      "Lost at least 5% in last five sessions"
+    ],
+    "horizons": {
+      "1": {
+        "sessions": 1,
+        "threshold_pct": 5.0,
+        "observations": 252,
+        "sharp_decline_frequency_pct": 0.7936507936507936,
+        "sharp_rise_frequency_pct": 1.984126984126984,
+        "positive_frequency_pct": 48.01587301587302,
+        "median_return_pct": -0.07477463886638724,
+        "direction": "down",
+        "low": 265.61059660723873,
+        "median": 271.7766389153243,
+        "high": 277.35617957119973
+      },
+      "5": {
+        "sessions": 5,
+        "threshold_pct": 10.0,
+        "observations": 252,
+        "sharp_decline_frequency_pct": 2.7777777777777777,
+        "sharp_rise_frequency_pct": 3.968253968253968,
+        "positive_frequency_pct": 48.80952380952381,
+        "median_return_pct": -0.16688110693842684,
+        "direction": "down",
+        "low": 253.95982180896226,
+        "median": 271.5261277333429,
+        "high": 287.4499718602842
+      }
+    }
+  },
+  "news": [
+    {
+      "id": 1,
+      "title": "Strategy Sinks 8% as Hawkish Fed Erases Bitcoin’s Quantum Rally: Gundlach Says Bitcoin Would “Go to Zero”",
+      "source": "TIKR",
+      "published": "2026-12-10T20:46:34+00:00",
+      "url": "https://www.tikr.com/blog/strategy-sinks-8-as-hawkish-fed-erases-bitcoins-quantum-rally-gundlach-says-bitcoin-would-go-to-zero?ref=yahoofinance&tlnk=yf-261210-qr5chj4x",
+      "summary": "Key TakeawaysStrategy fell 8% today as bitcoin gave back Wednesday’s quantum rally after a 3. 7% inflation reading."
+    },
+    {
+      "id": 2,
+      "title": "How the Fed just crushed the stock market",
+      "source": "Yahoo Finance",
+      "published": "2026-12-10T20:29:30+00:00",
+      "url": "https://finance.yahoo.com/markets/article/how-the-fed-just-crushed-the-stock-market-202930309.html",
+      "summary": "If you're looking for the core reason stocks are getting clobbered today, start with the Fed."
+    },
+    {
+      "id": 3,
+      "title": "Amazon Takes Aim at Apple's Turf With Major AI Push",
+      "source": "GuruFocus.com",
+      "published": "2026-12-10T20:23:24+00:00",
+      "url": "https://finance.yahoo.com/technology/ai/articles/amazon-takes-aim-apples-turf-202324971.html",
+      "summary": "A familiar technology battle is entering a new phase."
+    },
+    {
+      "id": 4,
+      "title": "CoreWeave Sinks 5% as Nvidia Flags Neocloud Financing Delays: Cramer Calls Neoclouds “The Most Endangered”",
+      "source": "TIKR",
+      "published": "2026-12-10T20:16:09+00:00",
+      "url": "https://www.tikr.com/blog/coreweave-sinks-5-as-nvidia-flags-neocloud-financing-delays-cramer-calls-neoclouds-the-most-endangered?ref=yahoofinance&tlnk=yf-261210-7r2gjfwf",
+      "summary": "Key TakeawaysCoreWeave fell 5% today after Nvidia warned that neoclouds are struggling to raise capital and finish data centers. CoreWeave says a $3 billion Jane Street deal and a Meta-backed loan already cover its parent-level funding through 2027."
+    },
+    {
+      "id": 5,
+      "title": "Anthropic CEO Lands TIME Honor as Wall Street Eyes Next Move",
+      "source": "GuruFocus.com",
+      "published": "2026-12-10T20:08:53+00:00",
+      "url": "https://finance.yahoo.com/technology/ai/articles/anthropic-ceo-lands-time-honor-200853172.html",
+      "summary": "Wall Street is preparing for another multibillion-dollar AI milestone."
+    },
+    {
+      "id": 6,
+      "title": "Jefferies’ Sheila Kahyaoglu Has a $210 Target on SpaceX. The Stock Is Down 14% Since Its June Debut, and Her Case Rests on the AI Buildout",
+      "source": "24/7 Wall St.",
+      "published": "2026-12-10T20:02:51+00:00",
+      "url": "https://247wallst.com/investing/2026/12/10/jefferies-sheila-kahyaoglu-has-a-210-target-on-spacex-the-stock-is-down-14-since-its-june-debut-and-her-case-rests-on-the-ai-buildout/",
+      "summary": "SpaceX won approval for a $50 billion Arizona campus, and Jefferies says AI now matters more than rockets or Starlink. But construction is years away, Musk admits the company is behind, and the payoff hinges on one open question."
+    },
+    {
+      "id": 7,
+      "title": "Fund Favorite Aramark Joins Nvidia, Amazon On Fortune AIQ 75",
+      "source": "Investor's Business Daily",
+      "published": "2026-12-10T19:41:16+00:00",
+      "url": "https://www.investors.com/research/ibd-stock-analysis/aramark-armk-stock-joins-nvidia-amazon-fortune-aiq-75/?src=A00220&yptr=yahoo",
+      "summary": "While Nvidia, Amazon and other tech giants joined Aramark on Fortune's AIQ 75, top funds feasted on the food services giant."
+    },
+    {
+      "id": 8,
+      "title": "Is Alphabet (GOOGL) Fully Valued After Its MIT Quantum Deal And Gemini Push?",
+      "source": "Simply Wall St.",
+      "published": "2026-12-10T19:10:08+00:00",
+      "url": "https://finance.yahoo.com/markets/stocks/articles/alphabet-googl-fully-valued-mit-191008279.html",
+      "summary": "Alphabet (GOOGL) has moved its quantum ambitions into paying-customer territory by signing a multiyear deal to install and run an on-site quantum computer for MIT that is scheduled to start operating in 2028. The quantum deal lands at a tricky moment for Alphabet shareholders. The share price has slipped over the past quarter, with a 90 day share price return of 15.05% and a year to date decline of 10.35%. At the same time, the 3 year total shareholder return of 115.32% and 5 year total..."
+    },
+    {
+      "id": 9,
+      "title": "Coinbase Stocks Fall 4.23% as Bitcoin Slides Back Below $48,000",
+      "source": "GuruFocus.com",
+      "published": "2026-12-10T19:02:09+00:00",
+      "url": "https://finance.yahoo.com/markets/crypto/articles/coinbase-stocks-fall-4-23-190209946.html",
+      "summary": "The decline reverses a 9% jump the previous session, when a Google research report eased fears that quantum computing threatens crypto."
+    },
+    {
+      "id": 10,
+      "title": "IBM Finally Puts a Price Tag on Quantum Computing",
+      "source": "Barrons.com",
+      "published": "2026-12-10T18:16:00+00:00",
+      "url": "https://www.barrons.com/articles/ibm-stock-quantum-computing-revenue-target-0b87f67f?siteid=yhoof2&yptr=yahoo",
+      "summary": "Big Blue is targeting a nearly $5 billion quantum computing book of business by 2030 as competition to commercialize the technology intensifies."
+    },
+    {
+      "id": 11,
+      "title": "Amazon Books 70 More Launches in Its Race With Starlink",
+      "source": "GuruFocus.com",
+      "published": "2026-12-10T18:11:11+00:00",
+      "url": "https://finance.yahoo.com/news/amazon-books-70-more-launches-181111776.html",
+      "summary": "The multibillion-dollar deal follows 120 Blue Origin launches Amazon bought last week"
+    },
+    {
+      "id": 12,
+      "title": "Amazon's rocket deals show why catching up to SpaceX's Starlink will be so hard",
+      "source": "Yahoo Finance",
+      "published": "2026-12-10T18:01:22+00:00",
+      "url": "https://finance.yahoo.com/technology/article/amazons-rocket-deals-show-why-catching-up-to-spacexs-starlink-will-be-so-hard-180122383.html",
+      "summary": "The next batch of Amazon's internet satellites is scheduled to go up on a SpaceX rocket this month. The company Amazon is trying to catch is also helping it get off the ground."
+    },
+    {
+      "id": 13,
+      "title": "Chainlink Launches AI-Backed Service to Settle Prediction Markets Faster",
+      "source": "CryptoProwl",
+      "published": "2026-12-10T18:01:00+00:00",
+      "url": "https://www.cryptoprowl.com/releases/chainlink-launches-ai-backed-service-to-settle-prediction-markets-faster-8337",
+      "summary": "Chainlink (CRYPTO: $LINK) launched a service on Thursday that uses several AI models to suggest the winning outcome..."
+    },
+    {
+      "id": 14,
+      "title": "Stock market sell-off wipes $1.5 trillion off Wall Street as Nvidia sinks to November low",
+      "source": "Yahoo Finance",
+      "published": "2026-12-10T17:52:29+00:00",
+      "url": "https://finance.yahoo.com/markets/article/stock-market-sell-off-wipes-15-trillion-off-wall-street-as-nvidia-sinks-to-november-low-185226768.html",
+      "summary": "Nearly every S&P 500 stock is falling as inflation and turmoil at Nvidia weigh on Wall Street."
+    },
+    {
+      "id": 15,
+      "title": "Quantum computers could crack bitcoin in just 21 seconds, Google says",
+      "source": "The Independent",
+      "published": "2026-12-10T17:33:21+00:00",
+      "url": "https://www.independent.co.uk/tech/quantum-computer-bitcoin-google-crypto-b3100510.html",
+      "summary": "‘My guess is that vulnerable systems will have transitioned to post-quantum cryptography well before this attack could be used,’ researcher says"
+    },
+    {
+      "id": 16,
+      "title": "DoorDash expands futuristic delivery service to millions more Americans",
+      "source": "TheStreet",
+      "published": "2026-12-10T17:33:00+00:00",
+      "url": "https://www.thestreet.com/retail/doordash-alphabet-wing-expands-futuristic-delivery-service-drone-to-millions-more-americans",
+      "summary": "The food delivery giant is expanding its partnership with Alphabet, bringing a different delivery service to 10 new cities."
+    },
+    {
+      "id": 17,
+      "title": "$10,000 in Apple Stock vs. $10,000 in Alphabet: Which Could Be Worth More by 2030?",
+      "source": "24/7 Wall St.",
+      "published": "2026-12-10T17:17:27+00:00",
+      "url": "https://247wallst.com/investing/2026/12/10/10000-in-apple-stock-vs-10000-in-alphabet-which-could-be-worth-more-by-2030/",
+      "summary": "One megacap just posted a record year and sits near its high, while the other is down for 2026 despite a cloud business that doubled. A five-year model puts the same $10,000 on very different paths, and the confidence scores tell a surprising story."
+    },
+    {
+      "id": 18,
+      "title": "Bank of America spots familiar danger in Big Tech spending",
+      "source": "TheStreet",
+      "published": "2026-12-10T17:17:00+00:00",
+      "url": "https://www.thestreet.com/investing/stocks/bank-of-america-spots-familiar-danger-in-big-tech-spending",
+      "summary": "A familiar pattern is emerging, but this time the stakes may be different."
+    },
+    {
+      "id": 19,
+      "title": "Musk: “They’re Running Out of Math Puzzles That AI Can’t Solve.” Good News for SpaceX’s Grok",
+      "source": "TIKR",
+      "published": "2026-12-10T17:15:39+00:00",
+      "url": "https://www.tikr.com/blog/musk-theyre-running-out-of-math-puzzles-that-ai-cant-solve-good-news-for-spacexs-grok?ref=yahoofinance&tlnk=yf-261210-xvghj7mh",
+      "summary": "Key TakeawaysElon Musk said this week that the set of math problems AI can’t solve is now smaller than the set it can. SpaceX gets paid whether Grok leads or rivals like Anthropic and Alphabet rent its compute."
+    },
+    {
+      "id": 20,
+      "title": "Tech and AI Firms Took 45% of Large Office Leases in Q3",
+      "source": "CRE Daily",
+      "published": "2026-12-10T17:08:36+00:00",
+      "url": "https://www.credaily.com/briefs/tech-and-ai-firms-took-45-of-large-office-leases-in-q3/",
+      "summary": "Tech tenants signed 45% of large U.S. office leases in Q3, with Google, Anthropic and Amazon anchoring a top 10 dominated by the Bay Area."
+    }
+  ],
+  "ai": null,
+  "warnings": []
+}

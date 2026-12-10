@@ -1,0 +1,142 @@
+{
+  "symbol": "NVDA",
+  "generated_utc": "2026-12-10T21:43:39.537295+00:00",
+  "price_session": "2026-12-10",
+  "metrics": {
+    "reference_price": 125.56999969482422,
+    "adjusted_close": 125.56999969482422,
+    "ma20": 147.47952270507812,
+    "ma50": 186.63599822998046,
+    "rsi": 31.076098185327155,
+    "volume_ratio": 0.6922782929222256,
+    "volatility_annualized_pct": 136.84058789992557,
+    "five_day_return_pct": -16.60357734828466,
+    "last_return_pct": -5.45852072699935,
+    "flags": [
+      "Adjusted close below 20-session average",
+      "Adjusted close below 50-session average",
+      "Lost at least 5% in last five sessions",
+      "Recent volatility elevated versus historical baseline"
+    ],
+    "horizons": {
+      "1": {
+        "sessions": 1,
+        "threshold_pct": 5.0,
+        "observations": 252,
+        "sharp_decline_frequency_pct": 3.571428571428571,
+        "sharp_rise_frequency_pct": 2.380952380952381,
+        "positive_frequency_pct": 48.01587301587302,
+        "median_return_pct": -0.08195212653785422,
+        "direction": "down",
+        "low": 121.03078834357088,
+        "median": 125.46709240978073,
+        "high": 129.04755715280862
+      },
+      "5": {
+        "sessions": 5,
+        "threshold_pct": 10.0,
+        "observations": 252,
+        "sharp_decline_frequency_pct": 5.952380952380952,
+        "sharp_rise_frequency_pct": 3.571428571428571,
+        "positive_frequency_pct": 48.80952380952381,
+        "median_return_pct": -0.09034153337159623,
+        "direction": "down",
+        "low": 116.69079686063465,
+        "median": 125.4565578316452,
+        "high": 134.01633019289343
+      }
+    }
+  },
+  "news": [
+    {
+      "id": 1,
+      "title": "U.S. Stocks Slide on Inflation, Nvidia, AI Funding Fears",
+      "source": "The Wall Street Journal",
+      "published": "2026-12-10T21:31:00+00:00",
+      "url": "https://www.wsj.com/finance/investing/u-s-stocks-slide-on-inflation-nvidia-ai-funding-fears-b29dcc33?siteid=yhoof2&yptr=yahoo",
+      "summary": "U.S. stocks slid as stubborn consumer inflation and the continuing Nvidia crisis exacerbated worries about the debt-fueled artificial-intelligence boom."
+    },
+    {
+      "id": 2,
+      "title": "Nvidia Stock Falls Anew After Disclosure Of Risks",
+      "source": "Investor's Business Daily",
+      "published": "2026-12-10T21:22:14+00:00",
+      "url": "https://www.investors.com/news/technology/nvidia-stock-falls-anew-after-disclosure-of-risks/?src=A00220&yptr=yahoo",
+      "summary": "Nvidia stock remains in the doghouse despite the filing of a delayed financial report that made no changes to its Q3 numbers."
+    },
+    {
+      "id": 3,
+      "title": "Marvell Sinks 6% on Nvidia’s Neocloud Warning; CEO Says Demand Isn’t Slowing",
+      "source": "TIKR",
+      "published": "2026-12-10T21:21:18+00:00",
+      "url": "https://www.tikr.com/blog/marvell-sinks-6-on-nvidias-neocloud-warning-ceo-says-demand-isnt-slowing?ref=yahoofinance&tlnk=yf-261210-j4hm4gf9",
+      "summary": "Key TakeawaysMarvell shares fell 6% after a Fed rate hike and Nvidia’s warning about neocloud financing delays. The selloff swamped Broadcom’s 245% jump in AI chip sales and hit Applied Optoelectronics, Applied Digital and Fervo Energy."
+    },
+    {
+      "id": 4,
+      "title": "Nvidia Shares Fall as Jensen Huang Faces Fresh Scrutiny Over AI Chip Smuggling to China",
+      "source": "decrypt",
+      "published": "2026-12-10T21:07:22+00:00",
+      "url": "https://decrypt.co/384983/nvidia-shares-fall-jensen-huang-scrutiny-ai-chip-china",
+      "summary": "Nvidia's CEO returned to Capitol Hill for a classified hearing Thursday, a day after the chipmaker warned investors of potentially substantial fines tied to semiconductor shipments to a customer in Taiwan."
+    },
+    {
+      "id": 5,
+      "title": "Nvidia Loses Nearly All Gains Since Jensen Huang’s Return",
+      "source": "The Wall Street Journal",
+      "published": "2026-12-10T21:05:26+00:00",
+      "url": "https://www.wsj.com/livecoverage/stock-market-cpi-report-inflation-12-10-2026/card/nvidia-loses-nearly-all-gains-since-jensen-huang-s-return-J7x7CBHlQh8vg8Fq1nfo?siteid=yhoof2&yptr=yahoo",
+      "summary": "Nvidia stock slumped 5.5% Thursday, the latest in a recent tumble that has erased nearly all the ground it gained after CEO Jensen Huang returned from an 11-day resignation last month."
+    },
+    {
+      "id": 6,
+      "title": "Nvidia CEO Huang lays out sweeping export controls in statement to House Intelligence Committee",
+      "source": "Yahoo Finance",
+      "published": "2026-12-10T18:55:06+00:00",
+      "url": "https://finance.yahoo.com/technology/article/nvidia-ceo-huang-lays-out-sweeping-export-controls-in-statement-to-house-intelligence-committee-191504873.html",
+      "summary": "Jensen Huang has laid out new business model for Nvidia to prevent chip smuggling."
+    },
+    {
+      "id": 7,
+      "title": "Nvidia leads stock market sell-off, wiping $1.9 trillion off Wall Street",
+      "source": "Yahoo Finance",
+      "published": "2026-12-10T17:52:29+00:00",
+      "url": "https://finance.yahoo.com/markets/article/stock-market-sell-off-wipes-15-trillion-off-wall-street-as-nvidia-sinks-to-november-low-185226768.html",
+      "summary": "Nearly every S&P 500 stock is falling as inflation and turmoil at Nvidia weigh on Wall Street."
+    },
+    {
+      "id": 8,
+      "title": "Key takeaways from Nvidia's delayed 10-Q SEC filing",
+      "source": "Yahoo Finance Video",
+      "published": "2026-12-10T15:46:41+00:00",
+      "url": "https://finance.yahoo.com/video/key-takeaways-from-nvidias-delayed-10-q-sec-filing-154641972.html",
+      "summary": "Yahoo Finance Executive Editor Brian Sozzi outlines the most important highlights from Nvidia's (NVDA) delayed 10-Q filing to the US Securities and Exchange Commission (SEC)."
+    },
+    {
+      "id": 9,
+      "title": "Decoding the Fed rate decision, and Sozzi's bottom lines for Nvidia and Broadcom",
+      "source": "Yahoo Finance Video",
+      "published": "2026-12-10T15:10:28+00:00",
+      "url": "https://finance.yahoo.com/video/decoding-the-fed-rate-decision-and-sozzis-bottom-lines-for-nvidia-and-broadcom-151028190.html",
+      "summary": "Yahoo Finance Executive Editor Brian Sozzi breaks down Wednesday's Federal Reserve decision to raise interest rates and how it creates a collision between Wall Street and politics. Plus, the latest on Nvidia (NVDA), Broadcom (AVGO), and Anthropic (ANT). \n\nWilliam Blair Group Head, Energy and Power Technologies Sector, Jed Dorsheim, joins Sozzi for a 1-on-1 conversation on the collapse of the Tesla (TSLA)-SpaceX (SPCX) merger.  "
+    },
+    {
+      "id": 10,
+      "title": "Nvidia, AMD, and now Broadcom show how much demand there is just to run AI",
+      "source": "Yahoo Finance",
+      "published": "2026-12-10T14:45:21+00:00",
+      "url": "https://finance.yahoo.com/technology/article/nvidia-amd-and-now-broadcom-show-how-much-demand-there-is-just-to-run-ai-144521547.html",
+      "summary": "Broadcom's (AVGO) earnings report is the latest from a chipmaker to show why a slowdown at the frontier may matter less than investors feared. There's already plenty of demand for inference, the computing that happens when an already-trained model runs to answer a chatbot question or help fix someone's code."
+    },
+    {
+      "id": 11,
+      "title": "Core CPI rises, Federal Reserve hikes rates, Nvidia cuts Huang pay to just $1",
+      "source": "Yahoo Finance Video",
+      "published": "2026-12-10T14:41:04+00:00",
+      "url": "https://finance.yahoo.com/video/core-cpi-rises-federal-reserve-hikes-rates-nvidia-cuts-huang-pay-to-just-1-144104538.html",
+      "summary": "The 8:30 hosts, Julie Hyman, Pras Submaranian, and Jake Conley, discuss the biggest headlines of the trading day, including consumer prices falling 0.1% month-over-month and rising 3.7% year-over-year in November, according to the latest Consumer Price Index report. Plus, the Federal Reserve has raised interest rates and signals more are coming in 2027. RBC Capital Markets head of US economics, Michael Reid, joins the show to chat about the latest economic data. "
+    }
+  ],
+  "ai": null,
+  "warnings": []
+}

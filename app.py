@@ -1,0 +1,229 @@
+import json
+import streamlit as st
+from agent import REPORTS, analyze, news_mentions_symbol, parse_symbols, save_report
+from monitor import evaluate
+
+st.set_page_config(page_title='Stock intelligence', page_icon=':material/monitoring:', layout='wide')
+
+
+@st.cache_data(ttl=60)
+def load_latest_reports():
+    latest = {}
+    if not REPORTS.exists():
+        return latest
+    for path in sorted(REPORTS.glob('*.json'), reverse=True):
+        try:
+            report = json.loads(path.read_text(encoding='utf-8'))
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+            continue
+        symbol = str(report.get('symbol', '')).upper()
+        if symbol and symbol not in latest and isinstance(report.get('metrics'), dict):
+            old_news = report.get('news', [])
+            if isinstance(old_news, list):
+                related_news = [
+                    item for item in old_news
+                    if isinstance(item, dict)
+                    and news_mentions_symbol(item, symbol, report.get('company_names', ()))
+                ]
+                if len(related_news) != len(old_news):
+                    report['ai'] = None
+                    report['news_outlook'] = None
+                    report.setdefault('warnings', []).append(
+                        'Saved AI analysis was cleared because older headlines included unrelated stocks. Re-analyze for a current news-based estimate.'
+                    )
+                report['news'] = related_news
+            latest[symbol] = report
+    return latest
+
+
+st.title('Stock intelligence', icon=':material/monitoring:')
+st.caption('US equities · latest completed session · research context, not trading advice')
+with st.sidebar:
+    stocks = st.text_input('Watchlist', 'NVDA, AMD, MSFT, GOOGL')
+    enabled = st.checkbox(
+        'Use local Ollama for news-based estimate',
+        value=False,
+        help='Requires Ollama running on this computer. The estimate uses matched headlines and historical price data.',
+    )
+    model = st.text_input('Installed Ollama model', 'qwen2.5:7b', disabled=not enabled)
+    run = st.button('Analyze watchlist', type='primary', icon=':material/refresh:', width='stretch')
+    st.caption('Enable Ollama to get a headline-based estimate. Otherwise, only historical context is shown.')
+
+try:
+    symbols = parse_symbols(stocks)
+except ValueError as exc:
+    symbols = []
+    st.error(str(exc))
+
+reports = load_latest_reports()
+reports.update(st.session_state.get('reports_by_symbol', {}))
+for symbol, report in reports.items():
+    old_news = report.get('news', [])
+    if isinstance(old_news, list):
+        related_news = [
+            item for item in old_news
+            if isinstance(item, dict)
+            and news_mentions_symbol(item, symbol, report.get('company_names', ()))
+        ]
+        if len(related_news) != len(old_news):
+            report['ai'] = None
+            report['news_outlook'] = None
+        report['news'] = related_news
+failures = {}
+if run and symbols:
+    for symbol in symbols:
+        with st.spinner(f'Analyzing {symbol}…'):
+            try:
+                report = analyze(symbol, model if enabled else None)
+                save_report(report)
+                reports[symbol] = report
+            except Exception as exc:
+                failures[symbol] = str(exc)
+    st.session_state['reports_by_symbol'] = reports
+
+if symbols:
+    if st.session_state.get('news_symbol') not in symbols:
+        st.session_state['news_symbol'] = symbols[0]
+
+    overview, news_panel = st.columns([2.15, 1], gap='large')
+    with overview:
+        st.subheader('Watchlist overview', icon=':material/leaderboard:')
+        st.caption(f'{len(symbols)} stocks · figures use the latest saved completed-session report')
+        st.caption('Estimated closes are simple references from past price changes, not dependable predictions.')
+        for symbol in symbols:
+            report = reports.get(symbol)
+            with st.container(border=True):
+                st.markdown(f'### {symbol}')
+                if report:
+                    metrics = report['metrics']
+                    st.caption(f"Completed close · {report.get('price_session', 'date unavailable')}")
+                    metric_cols = st.columns(4)
+                    metric_cols[0].metric('Last close', f"${metrics['reference_price']:,.2f}")
+                    metric_cols[1].metric('Change over 5 days', f"{metrics['five_day_return_pct']:+.2f}%")
+                    metric_cols[2].metric(
+                        'Momentum (RSI)',
+                        f"{metrics['rsi']:.1f} / 100",
+                        help='RSI compares recent upward and downward price moves. It describes momentum; it does not predict the next price.',
+                    )
+                    metric_cols[3].metric(
+                        'Price swings (20 days)',
+                        f"{metrics['volatility_annualized_pct']:.1f}%",
+                        help='Annualized historical volatility. A higher number means larger recent price swings, not a direction.',
+                    )
+                    outlook = report.get('news_outlook')
+                    if outlook:
+                        estimate = outlook['estimated_close']
+                        change = estimate - metrics['reference_price']
+                        if change > 0:
+                            move = f"about ${change:,.2f} higher ({outlook['change_pct']:+.2f}%)"
+                        elif change < 0:
+                            move = f"about ${abs(change):,.2f} lower ({outlook['change_pct']:+.2f}%)"
+                        else:
+                            move = 'about unchanged (0.00%)'
+                        references = ', '.join(f"[{item_id}]" for item_id in outlook['news_ids'])
+                        message = (
+                            f"**Next trading session close: ${estimate:,.2f}**\n\n"
+                            f"That is {move} than the last close of ${metrics['reference_price']:,.2f}.\n\n"
+                            f"**Why:** {outlook['summary']}\n\n"
+                            f"**Historical context:** {outlook['historical_context']}\n\n"
+                            f"**Headlines used:** {references}\n\n"
+                            'Experimental AI estimate, not a reliable or validated forecast.'
+                        )
+                        if outlook['direction'] == 'up':
+                            st.success(message, icon=':material/trending_up:')
+                        elif outlook['direction'] == 'down':
+                            st.error(message, icon=':material/trending_down:')
+                        else:
+                            st.info(message, icon=':material/trending_flat:')
+                    else:
+                        st.info(
+                            'News-based estimate not available. Enable local Ollama in the sidebar and analyze this watchlist. '
+                            'Historical-only estimates are in the analysis details below.',
+                            icon=':material/info:',
+                        )
+                else:
+                    st.caption('No saved metrics yet. Analyze the watchlist to load this stock.')
+                    metric_cols = st.columns(4)
+                    for column, label in zip(metric_cols, ('Close', '5-session return', 'RSI (14)', '20-session volatility')):
+                        column.metric(label, '—')
+                if symbol in failures:
+                    st.warning(f"Latest analysis failed: {failures[symbol]}")
+
+    with news_panel:
+        st.subheader('Stock news', icon=':material/newspaper:')
+        news_symbol = st.selectbox('Headlines for', symbols, key='news_symbol')
+        news_report = reports.get(news_symbol)
+        if news_report:
+            st.caption(f"{len(news_report.get('news', []))} related headlines · last 7 days")
+        else:
+            st.caption('Headlines appear after a stock report is available.')
+        with st.container(height=680, border=True):
+            if news_report and news_report.get('news'):
+                for item in news_report['news']:
+                    st.markdown(f"**{item['title']}**")
+                    st.caption(f"[{item['id']}] {item['source']} · {item['published'][:10]}")
+                    if item.get('summary'):
+                        st.write(item['summary'])
+                    if item.get('url'):
+                        st.link_button('Open source', item['url'], icon=':material/open_in_new:', width='stretch')
+                    st.space('small')
+            else:
+                st.info(f'No recent headlines specifically matched {news_symbol}.')
+
+    st.subheader('Analysis details')
+    for symbol in symbols:
+        report = reports.get(symbol)
+        if not report:
+            continue
+        with st.expander(f"{symbol} · scenarios and signals"):
+            metrics = report['metrics']
+            st.markdown('**Estimated closes from past price changes**')
+            estimate_cols = st.columns(2)
+            for column, horizon_key, label in zip(
+                estimate_cols,
+                ('1', '5'),
+                ('Next trading day', 'Next 5 trading days'),
+            ):
+                horizon = metrics['horizons'][horizon_key]
+                column.metric(
+                    label,
+                    f"${horizon['median']:,.2f}",
+                    f"{horizon['median_return_pct']:+.2f}% vs. last close",
+                )
+                column.caption(
+                    f"Middle result from {horizon['observations']} past price-change windows. "
+                    f"Historically, moves of {horizon['threshold_pct']:.0f}% or more occurred "
+                    f"{horizon['sharp_decline_frequency_pct']:.1f}% down and "
+                    f"{horizon['sharp_rise_frequency_pct']:.1f}% up. These are historical counts, not odds."
+                )
+            st.caption('The app has not validated these estimates against future prices, so it cannot claim they are accurate forecasts.')
+            st.markdown('**Recent price signals**')
+            st.write(
+                f"The last close was ${metrics['adjusted_close']:,.2f}. "
+                f"The 20-day average was ${metrics['ma20']:,.2f}; the 50-day average was ${metrics['ma50']:,.2f}."
+            )
+            for flag in metrics['flags']:
+                st.warning(flag)
+            if not metrics['flags']:
+                st.caption('No configured technical flags detected; this does not mean the stock is safe.')
+            for event in evaluate(report):
+                if event['direction'] == 'down':
+                    st.warning(event['message'])
+                else:
+                    st.success(event['message'])
+            st.caption('Momentum watch signals are heuristic screens, not validated predictions.')
+            if report.get('ai'):
+                st.markdown('**AI news and scenario analysis**')
+                st.markdown(report['ai'])
+            else:
+                st.caption('No local AI analysis available.')
+            for warning in report.get('warnings', []):
+                st.warning(warning)
+            st.download_button(
+                'Download JSON report',
+                json.dumps(report, indent=2),
+                file_name=f'{symbol}_report.json',
+                mime='application/json',
+                key=f'download_{symbol}',
+                icon=':material/download:',
+            )

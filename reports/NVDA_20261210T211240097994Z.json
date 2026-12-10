@@ -1,0 +1,214 @@
+{
+  "symbol": "NVDA",
+  "generated_utc": "2026-12-10T21:12:39.380483+00:00",
+  "price_session": "2026-12-10",
+  "metrics": {
+    "reference_price": 125.56999969482422,
+    "adjusted_close": 125.56999969482422,
+    "ma20": 147.47952270507812,
+    "ma50": 186.63599822998046,
+    "rsi": 31.076098185328306,
+    "volume_ratio": 0.6819350421865508,
+    "volatility_annualized_pct": 136.84058789992557,
+    "five_day_return_pct": -16.60357734828466,
+    "last_return_pct": -5.45852072699935,
+    "flags": [
+      "Adjusted close below 20-session average",
+      "Adjusted close below 50-session average",
+      "Lost at least 5% in last five sessions",
+      "Recent volatility elevated versus historical baseline"
+    ],
+    "horizons": {
+      "1": {
+        "sessions": 1,
+        "threshold_pct": 5.0,
+        "observations": 252,
+        "sharp_decline_frequency_pct": 3.571428571428571,
+        "sharp_rise_frequency_pct": 2.380952380952381,
+        "positive_frequency_pct": 48.01587301587302,
+        "median_return_pct": -0.08194385184612796,
+        "direction": "down",
+        "low": 121.03078834357088,
+        "median": 125.46710280031111,
+        "high": 129.04755715280862
+      },
+      "5": {
+        "sessions": 5,
+        "threshold_pct": 10.0,
+        "observations": 252,
+        "sharp_decline_frequency_pct": 5.952380952380952,
+        "sharp_rise_frequency_pct": 3.571428571428571,
+        "positive_frequency_pct": 48.80952380952381,
+        "median_return_pct": -0.09033735996239467,
+        "direction": "down",
+        "low": 116.69079588707677,
+        "median": 125.45656307219512,
+        "high": 134.01633019289343
+      }
+    }
+  },
+  "news": [
+    {
+      "id": 1,
+      "title": "Wall St tumbles as AI fears jolt tech, more rate hikes seen",
+      "source": "Reuters",
+      "published": "2026-12-10T21:00:34+00:00",
+      "url": "https://finance.yahoo.com/markets/stocks/articles/wall-st-futures-slip-nvidia-121628923.html",
+      "summary": "By Sinéad Carew and Purvi Agarwal Dec 10 (Reuters) - Wall Street's main indexes closed sharply lower on Thursday as a selloff in AI-aligned stocks gathered momentum over renewed financing concerns,"
+    },
+    {
+      "id": 2,
+      "title": "Why Frequency Electronics Stock Jumped 27.5% Today",
+      "source": "Motley Fool",
+      "published": "2026-12-10T20:57:01+00:00",
+      "url": "https://www.fool.com/investing/2026/12/10/why-frequency-electronics-stock-jumped-27-5-today/",
+      "summary": "A massive earnings beat and a $150 million long-term revenue target sent shares soaring today. As it turns out, AI systems are hungry for ultra-precise timing tools."
+    },
+    {
+      "id": 3,
+      "title": "Stock Market Today: Dow Tanks By 1,500 Points On Inflation, AI Woes; Caterpillar, Banks Drop (Live Coverage)",
+      "source": "Investor's Business Daily",
+      "published": "2026-12-10T20:49:03+00:00",
+      "url": "https://www.investors.com/market-trend/stock-market-today/dow-jones-sp500-nasdaq-cpi-inflation-report-nvidia-broadcom/?src=A00220&yptr=yahoo",
+      "summary": "The Dow Jones index sells off Thursday on the CPI inflation report. Broadcom and Nvidia are key movers."
+    },
+    {
+      "id": 4,
+      "title": "Riot Platforms Falls 5%, MARA Down 7% as Bitcoin Slips Below $50,000 After Hawkish Fed",
+      "source": "TIKR",
+      "published": "2026-12-10T20:46:33+00:00",
+      "url": "https://www.tikr.com/blog/riot-platforms-falls-5-mara-down-7-as-bitcoin-slips-below-50000-after-hawkish-fed?ref=yahoofinance&tlnk=yf-261210-vqhf9qj6",
+      "summary": "Key TakeawaysRiot Platforms fell 5% with MARA, Coinbase and Strategy as bitcoin dropped below $50,000 after a Fed rate hike. Riot’s AI leases helped it outrun the bitcoin stocks this year, but today it fell with them and CoreWeave."
+    },
+    {
+      "id": 5,
+      "title": "Nvidia Slips as Delayed Filing Reveals Risk of Material Fines",
+      "source": "GuruFocus.com",
+      "published": "2026-12-10T20:45:06+00:00",
+      "url": "https://finance.yahoo.com/technology/articles/nvidia-slips-delayed-filing-reveals-204506696.html",
+      "summary": "Nvidia warns of potentially material fines over export-control breaches."
+    },
+    {
+      "id": 6,
+      "title": "Sector Update: Tech Stocks Drop Late Afternoon",
+      "source": "MT Newswires",
+      "published": "2026-12-10T20:40:39+00:00",
+      "url": "https://finance.yahoo.com/markets/stocks/articles/sector-tech-stocks-drop-afternoon-204039302.html",
+      "summary": "Tech stocks slumped late Thursday afternoon with the State Street Technology Select Sector SPDR ETF"
+    },
+    {
+      "id": 7,
+      "title": "Super Micro Falls 4%, Dell Down 6% as Rate-Hike Sell-Off Hits AI Server Stocks",
+      "source": "TIKR",
+      "published": "2026-12-10T20:40:39+00:00",
+      "url": "https://www.tikr.com/blog/super-micro-falls-4-dell-down-6-as-rate-hike-sell-off-hits-ai-server-stocks?ref=yahoofinance&tlnk=yf-261210-7qmjpjr9",
+      "summary": "Key TakeawaysSuper Micro Computer fell 4% today, along with Dell, Hewlett Packard Enterprise and Vertiv, as a Fed rate hike and a paused data center hit AI stocks. Analysts still expect Super Micro’s normalized EPS to rise about 80% this fiscal year."
+    },
+    {
+      "id": 8,
+      "title": "12-10-2026: Fed Hikes, AI Financing + Cyber Fears Drive 3% Weekly Slide",
+      "source": "NYSE",
+      "published": "2026-12-10T20:38:56+00:00",
+      "url": "https://finance.yahoo.com/video/12-10-2026-fed-hikes-203856561.html",
+      "summary": "Michael Reinking, Senior Market Strategist at the NYSE, reviews a volatile week in which the S&amp;P 500 slid 3% and lost 7,200 support, pressured by AI financing worries and cyber headlines. The Fed delivered its expected rate hike, with officials split between two or three more in 2027. Nvidia's delayed 10-Q and Nscale's data center pause kept funding risks in focus, even as Broadcom's earnings lifted futures. An in-line CPI report left rate views intact, while the VIX returned to the mid-20s and the dollar hit new highs. Looking ahead, the Russell reconstitution and Triple Witch should bring heavy volumes, plus Trump-Xi talks and Oracle and Micron earnings."
+    },
+    {
+      "id": 9,
+      "title": "Prediction: These Will Be Nvidia's and Anthropic's Stock Prices by the End of 2027 (Hint: Only One Is a Buy)",
+      "source": "Motley Fool",
+      "published": "2026-12-10T20:37:01+00:00",
+      "url": "https://www.fool.com/investing/2026/12/10/prediction-these-will-be-nvidias-and-anthropics-stock-prices-by-the-end-of-2027-hint-only-1-is-a-buy/",
+      "summary": "Both companies are growing fast, but when considering future value relative to future share count, only one stock comes out ahead of where it trades now."
+    },
+    {
+      "id": 10,
+      "title": "Open-Source Models Went “From 10% of Tokens to 80% of Tokens,” per a Top Investor. Bad News for Anthropic",
+      "source": "TIKR",
+      "published": "2026-12-10T20:35:42+00:00",
+      "url": "https://www.tikr.com/blog/open-source-models-went-from-10-of-tokens-to-80-of-tokens-per-a-top-investor-bad-news-for-anthropic?ref=yahoofinance&tlnk=yf-261210-f9c43qq4",
+      "summary": "Key TakeawaysGeneral Atlantic’s Martín Escobari said open-source models went from 10% to 80% of the tokens used across his firm’s portfolio over the last 12 months, at 90% lower prices. That pressures Anthropic’s pricing, since rivals like Meta and Alibaba can give their models away and make their money from ads and cloud."
+    },
+    {
+      "id": 11,
+      "title": "CoreWeave, Nebius and Iren Shares Fall as Nvidia Flags Neocloud Risks",
+      "source": "GuruFocus.com",
+      "published": "2026-12-10T20:35:27+00:00",
+      "url": "https://finance.yahoo.com/technology/ai/articles/coreweave-nebius-iren-shares-fall-203527234.html",
+      "summary": "Nvidia warns of financing difficulties and infrastructure delays among its neocloud partners."
+    },
+    {
+      "id": 12,
+      "title": "Jensen Huang Says Nvidia Plans to Rent Rather Than Sell AI Systems to Combat China Smuggling",
+      "source": "Benzinga Prediction Markets",
+      "published": "2026-12-10T20:34:35+00:00",
+      "url": "https://www.benzinga.com/markets/prediction-markets/26/12/64058720/nvidia-ai-chip-rental-china-smuggling?utm_source=yahooFinance&utm_campaign=partner_feed&utm_medium=referral",
+      "summary": "Nvidia (NASDAQ:NVDA) plans to retain ownership of its newest AI systems rather than sell them to regional cloud providers, CEO Jensen Huang said in prepared congressional testimony Thursday, as the chipmaker tries to prevent its chips from being smuggled into..."
+    },
+    {
+      "id": 13,
+      "title": "Nvidia CEO Huang lays out sweeping export controls in statement to House Intelligence Committee",
+      "source": "Yahoo Finance",
+      "published": "2026-12-10T18:55:06+00:00",
+      "url": "https://finance.yahoo.com/technology/article/nvidia-ceo-huang-lays-out-sweeping-export-controls-in-statement-to-house-intelligence-committee-191504873.html",
+      "summary": "Jensen Huang has laid out new business model for Nvidia to prevent chip smuggling."
+    },
+    {
+      "id": 14,
+      "title": "Amodei named Time's Person of the Year & sorting out new economic data and rate hikes",
+      "source": "Yahoo Finance Video",
+      "published": "2026-12-10T18:44:18+00:00",
+      "url": "https://finance.yahoo.com/video/amodei-named-times-person-of-the-year--sorting-out-new-economic-data-and-rate-hikes-184418067.html",
+      "summary": "Market Hang Host Turney Duff and his panel of experts weigh in on all the hot topics regarding AI, including Anthropic CEO Dario Amodei being named Time's Person of the Year and whether the impact of AI fits the historical comparisons to other tech giants.\n\nToday's panel includes Mark Lehmann, Citizens Commercial Bank Vice Chair; Kenny Polcari, Slatestone Wealth Partner and Chief Market Strategist and Kace Capital Advisors Founder and CEO; and Yahoo Finance's Julie Hyman."
+    },
+    {
+      "id": 15,
+      "title": "Stock market sell-off wipes $1.5 trillion off Wall Street as Nvidia sinks to November low",
+      "source": "Yahoo Finance",
+      "published": "2026-12-10T17:52:29+00:00",
+      "url": "https://finance.yahoo.com/markets/article/stock-market-sell-off-wipes-15-trillion-off-wall-street-as-nvidia-sinks-to-november-low-185226768.html",
+      "summary": "Nearly every S&P 500 stock is falling as inflation and turmoil at Nvidia weigh on Wall Street."
+    },
+    {
+      "id": 16,
+      "title": "Nscale begins 'managed ramp-down' at data center Anthropic promised $45B toward",
+      "source": "Yahoo Finance",
+      "published": "2026-12-10T16:03:10+00:00",
+      "url": "https://finance.yahoo.com/technology/article/nscale-begins-managed-ramp-down-at-data-center-anthropic-promised-45b-toward-160310846.html",
+      "summary": "Nscale's data center pause shows how thin AI build-out finances have become."
+    },
+    {
+      "id": 17,
+      "title": "Key takeaways from Nvidia's delayed 10-Q SEC filing",
+      "source": "Yahoo Finance Video",
+      "published": "2026-12-10T15:46:41+00:00",
+      "url": "https://finance.yahoo.com/video/key-takeaways-from-nvidias-delayed-10-q-sec-filing-154641972.html",
+      "summary": "Yahoo Finance Executive Editor Brian Sozzi outlines the most important highlights from Nvidia's (NVDA) delayed 10-Q filing to the US Securities and Exchange Commission (SEC)."
+    },
+    {
+      "id": 18,
+      "title": "Decoding the Fed rate decision, and Sozzi's bottom lines for Nvidia and Broadcom",
+      "source": "Yahoo Finance Video",
+      "published": "2026-12-10T15:10:28+00:00",
+      "url": "https://finance.yahoo.com/video/decoding-the-fed-rate-decision-and-sozzis-bottom-lines-for-nvidia-and-broadcom-151028190.html",
+      "summary": "Yahoo Finance Executive Editor Brian Sozzi breaks down Wednesday's Federal Reserve decision to raise interest rates and how it creates a collision between Wall Street and politics. Plus, the latest on Nvidia (NVDA), Broadcom (AVGO), and Anthropic (ANT). \n\nWilliam Blair Group Head, Energy and Power Technologies Sector, Jed Dorsheim, joins Sozzi for a 1-on-1 conversation on the collapse of the Tesla (TSLA)-SpaceX (SPCX) merger.  "
+    },
+    {
+      "id": 19,
+      "title": "Nvidia, AMD, and now Broadcom show how much demand there is just to run AI",
+      "source": "Yahoo Finance",
+      "published": "2026-12-10T14:45:21+00:00",
+      "url": "https://finance.yahoo.com/technology/article/nvidia-amd-and-now-broadcom-show-how-much-demand-there-is-just-to-run-ai-144521547.html",
+      "summary": "Broadcom's (AVGO) earnings report is the latest from a chipmaker to show why a slowdown at the frontier may matter less than investors feared. There's already plenty of demand for inference, the computing that happens when an already-trained model runs to answer a chatbot question or help fix someone's code."
+    },
+    {
+      "id": 20,
+      "title": "Core CPI rises, Federal Reserve hikes rates, Nvidia cuts Huang pay to just $1",
+      "source": "Yahoo Finance Video",
+      "published": "2026-12-10T14:41:04+00:00",
+      "url": "https://finance.yahoo.com/video/core-cpi-rises-federal-reserve-hikes-rates-nvidia-cuts-huang-pay-to-just-1-144104538.html",
+      "summary": "The 8:30 hosts, Julie Hyman, Pras Submaranian, and Jake Conley, discuss the biggest headlines of the trading day, including consumer prices falling 0.1% month-over-month and rising 3.7% year-over-year in November, according to the latest Consumer Price Index report. Plus, the Federal Reserve has raised interest rates and signals more are coming in 2027. RBC Capital Markets head of US economics, Michael Reid, joins the show to chat about the latest economic data. "
+    }
+  ],
+  "ai": null,
+  "warnings": []
+}

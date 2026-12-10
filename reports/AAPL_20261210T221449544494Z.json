@@ -1,0 +1,123 @@
+{
+  "symbol": "AAPL",
+  "company_names": [
+    "Apple Inc.",
+    "Apple"
+  ],
+  "generated_utc": "2026-12-10T22:14:40.118927+00:00",
+  "price_session": "2026-12-10",
+  "metrics": {
+    "reference_price": 341.42999267578125,
+    "adjusted_close": 341.42999267578125,
+    "ma20": 351.1699981689453,
+    "ma50": 345.64770263671875,
+    "rsi": 42.866697827884,
+    "volume_ratio": 0.9304879619804604,
+    "volatility_annualized_pct": 19.16454508749572,
+    "five_day_return_pct": -1.562638988715137,
+    "last_return_pct": -3.0771841700855007,
+    "flags": [
+      "Adjusted close below 20-session average",
+      "Adjusted close below 50-session average"
+    ],
+    "horizons": {
+      "1": {
+        "sessions": 1,
+        "threshold_pct": 5.0,
+        "observations": 252,
+        "sharp_decline_frequency_pct": 0.7936507936507936,
+        "sharp_rise_frequency_pct": 0.3968253968253968,
+        "positive_frequency_pct": 51.587301587301596,
+        "median_return_pct": 0.10101551081563853,
+        "direction": "up",
+        "low": 336.09050429406403,
+        "median": 341.7748899269605,
+        "high": 348.11580399389277
+      },
+      "5": {
+        "sessions": 5,
+        "threshold_pct": 10.0,
+        "observations": 252,
+        "sharp_decline_frequency_pct": 0.0,
+        "sharp_rise_frequency_pct": 1.1904761904761905,
+        "positive_frequency_pct": 55.952380952380956,
+        "median_return_pct": 0.6091224375921356,
+        "direction": "up",
+        "low": 327.28905266149366,
+        "median": 343.50971936983865,
+        "high": 356.74715500662654
+      }
+    }
+  },
+  "news": [
+    {
+      "id": 1,
+      "title": "Amazon Takes Aim at Apple's Turf With Major AI Push",
+      "source": "GuruFocus.com",
+      "published": "2026-12-10T20:23:24+00:00",
+      "url": "https://finance.yahoo.com/technology/ai/articles/amazon-takes-aim-apples-turf-202324971.html",
+      "summary": "A familiar technology battle is entering a new phase."
+    },
+    {
+      "id": 2,
+      "title": "Elon Musk's Brother Cashed Out His Last $375,000 in Apple Stock for Tesla While the Bank Threatened to Take Both Houses",
+      "source": "Benzinga",
+      "published": "2026-12-10T19:30:10+00:00",
+      "url": "https://finance.yahoo.com/markets/stocks/articles/elon-musks-brother-cashed-last-193010270.html",
+      "summary": "Quick Read Kimbal Musk sold his remaining $375,000 in Apple stock in 2008 to help keep Tesla afloat, despite his bank threatening foreclosure on both of his homes. He said he feared losing everything but chose to support Tesla, which..."
+    },
+    {
+      "id": 3,
+      "title": "Nvidia and Apple Stocks: Wall Street Says to Buy 1 and Avoid the Other in 2027",
+      "source": "Motley Fool",
+      "published": "2026-12-10T18:05:02+00:00",
+      "url": "https://www.fool.com/investing/2026/12/10/nvidia-and-apple-stocks-wall-street-says-to-buy-1-and-avoid-the-other-for-2027/",
+      "summary": "The mega-cap tech companies have drastically different outlooks."
+    },
+    {
+      "id": 4,
+      "title": "$10,000 in Apple Stock vs. $10,000 in Alphabet: Which Could Be Worth More by 2030?",
+      "source": "24/7 Wall St.",
+      "published": "2026-12-10T17:17:27+00:00",
+      "url": "https://247wallst.com/investing/2026/12/10/10000-in-apple-stock-vs-10000-in-alphabet-which-could-be-worth-more-by-2030/",
+      "summary": "One megacap just posted a record year and sits near its high, while the other is down for 2026 despite a cloud business that doubled. A five-year model puts the same $10,000 on very different paths, and the confidence scores tell a surprising story."
+    },
+    {
+      "id": 5,
+      "title": "‘The Single Best Buy Here Is Apple,’ Dan Ives Says. He Calls It a $450 to $500 Stock. Here’s What That Would Mean for a 67-Year-Old With 500 Apple Shares",
+      "source": "24/7 Wall St.",
+      "published": "2026-12-10T17:13:15+00:00",
+      "url": "https://247wallst.com/investing/2026/12/10/the-single-best-buy-here-is-apple-dan-ives-says-he-calls-it-a-450-to-500-stock-heres-what-that-would-mean-for-a-67-year-old-with-500-apple-shares/",
+      "summary": "If Dan Ives is right about Apple, a retiree with 500 shares wins big, and that win quietly creates a bigger problem. One question about a 20% drop shows why her best case may be the real risk."
+    },
+    {
+      "id": 6,
+      "title": "Apple Crushed the Rest of the “Magnificent Seven” This Year. Could It Do the Same in 2027?",
+      "source": "Motley Fool",
+      "published": "2026-12-10T16:35:01+00:00",
+      "url": "https://www.fool.com/investing/2026/12/10/apple-crushed-the-rest-of-the-magnificent-seven-this-year-could-it-do-the-same-in-2027/",
+      "summary": "The stock soared 30%, surpassing its tech peers."
+    }
+  ],
+  "ai": "**News summary:** The price may rise slightly, as Apple outperformed its tech peers this year and some analysts are bullish on its future.\n\n**Reasons:** Apple outperformed its tech peers this year, with a 30% increase in stock value [6].; Dan Ives, a well-known analyst, predicts Apple could reach $450 to $500 per share [5].; The stock is below both 20- and 50-session moving averages, suggesting a potential upward correction [metrics]\n\n**Historical context:** Historically, Apple has shown a median return of 0.61% over a 5-session period, indicating a positive trend [metrics].\n\n**What could change this:** The estimate could be wrong if the technology sector faces broader downturns or if Apple's performance does not meet expectations [metrics].\n\n**Headlines used:** [1], [3], [5], [6]",
+  "news_outlook": {
+    "estimated_close": 341.7748899269605,
+    "change_pct": 0.10101551081564963,
+    "direction": "up",
+    "summary": "The price may rise slightly, as Apple outperformed its tech peers this year and some analysts are bullish on its future.",
+    "reasons": [
+      "Apple outperformed its tech peers this year, with a 30% increase in stock value [6].",
+      "Dan Ives, a well-known analyst, predicts Apple could reach $450 to $500 per share [5].",
+      "The stock is below both 20- and 50-session moving averages, suggesting a potential upward correction [metrics]"
+    ],
+    "historical_context": "Historically, Apple has shown a median return of 0.61% over a 5-session period, indicating a positive trend [metrics].",
+    "risks": "The estimate could be wrong if the technology sector faces broader downturns or if Apple's performance does not meet expectations [metrics].",
+    "news_ids": [
+      1,
+      3,
+      5,
+      6
+    ]
+  },
+  "warnings": []
+}

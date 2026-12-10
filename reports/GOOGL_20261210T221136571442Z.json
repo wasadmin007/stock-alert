@@ -1,0 +1,133 @@
+{
+  "symbol": "GOOGL",
+  "company_names": [
+    "Alphabet",
+    "Google",
+    "Alphabet Inc."
+  ],
+  "generated_utc": "2026-12-10T22:11:30.522921+00:00",
+  "price_session": "2026-12-10",
+  "metrics": {
+    "reference_price": 271.9800109863281,
+    "adjusted_close": 271.9800109863281,
+    "ma20": 283.75855865478513,
+    "ma50": 306.23773681640625,
+    "rsi": 38.67405048875996,
+    "volume_ratio": 0.9474352043937067,
+    "volatility_annualized_pct": 47.755629957302084,
+    "five_day_return_pct": -6.691627098229958,
+    "last_return_pct": -3.7375229132955767,
+    "flags": [
+      "Adjusted close below 20-session average",
+      "Adjusted close below 50-session average",
+      "Lost at least 5% in last five sessions"
+    ],
+    "horizons": {
+      "1": {
+        "sessions": 1,
+        "threshold_pct": 5.0,
+        "observations": 252,
+        "sharp_decline_frequency_pct": 0.7936507936507936,
+        "sharp_rise_frequency_pct": 1.984126984126984,
+        "positive_frequency_pct": 48.01587301587302,
+        "median_return_pct": -0.07475218972417541,
+        "direction": "down",
+        "low": 265.6106212062495,
+        "median": 271.7766999725038,
+        "high": 277.35617957119973
+      },
+      "5": {
+        "sessions": 5,
+        "threshold_pct": 10.0,
+        "observations": 252,
+        "sharp_decline_frequency_pct": 2.7777777777777777,
+        "sharp_rise_frequency_pct": 3.968253968253968,
+        "positive_frequency_pct": 48.80952380952381,
+        "median_return_pct": -0.16687218591384112,
+        "direction": "down",
+        "low": 253.9598443001335,
+        "median": 271.52615199674653,
+        "high": 287.4499718602842
+      }
+    }
+  },
+  "news": [
+    {
+      "id": 1,
+      "title": "TeraWulf Sinks 9%, Applied Digital Down 11% as Nvidia Flags Funding Risks for Neocloud Partners",
+      "source": "TIKR",
+      "published": "2026-12-10T21:43:42+00:00",
+      "url": "https://www.tikr.com/blog/terawulf-sinks-9-applied-digital-down-11-as-nvidia-flags-funding-risks-for-neocloud-partners?ref=yahoofinance&tlnk=yf-261210-mrcj56hr",
+      "summary": "Key TakeawaysTeraWulf and Applied Digital fell after Nvidia’s filing flagged funding risks for its AI cloud partners. Alphabet’s Google backs the rent Anthropic will pay on TeraWulf’s Kentucky campus, but only once it’s delivered."
+    },
+    {
+      "id": 2,
+      "title": "Google's New Smart Glasses Are Worthy Rival to Meta's Ray-Bans",
+      "source": "Bloomberg",
+      "published": "2026-12-10T21:40:53+00:00",
+      "url": "https://finance.yahoo.com/video/googles-smart-glasses-worthy-rival-214053598.html",
+      "summary": "Alphabet Inc.'s Google and Samsung Electronics Co. are releasing their long-in-the-works smart glasses today, finally giving Meta Platforms Inc. credible competition in a category that the Facebook parent has so far dominated. The new eyewear, developed in partnership with Warby Parker and Gentle Monster, comes in a wide range of styles   all of which include a built-in camera, microphones and comprehensive artificial intelligence software features. Bloomberg's Mark Gurman joins from Los Angeles with more."
+    },
+    {
+      "id": 3,
+      "title": "Is Alphabet (GOOGL) Fully Valued After Its MIT Quantum Deal And Gemini Push?",
+      "source": "Simply Wall St.",
+      "published": "2026-12-10T19:10:08+00:00",
+      "url": "https://finance.yahoo.com/markets/stocks/articles/alphabet-googl-fully-valued-mit-191008279.html",
+      "summary": "Alphabet (GOOGL) has moved its quantum ambitions into paying-customer territory by signing a multiyear deal to install and run an on-site quantum computer for MIT that is scheduled to start operating in 2028. The quantum deal lands at a tricky moment for Alphabet shareholders. The share price has slipped over the past quarter, with a 90 day share price return of 15.05% and a year to date decline of 10.35%. At the same time, the 3 year total shareholder return of 115.32% and 5 year total..."
+    },
+    {
+      "id": 4,
+      "title": "Coinbase Stocks Fall 4.23% as Bitcoin Slides Back Below $48,000",
+      "source": "GuruFocus.com",
+      "published": "2026-12-10T19:02:09+00:00",
+      "url": "https://finance.yahoo.com/markets/crypto/articles/coinbase-stocks-fall-4-23-190209946.html",
+      "summary": "The decline reverses a 9% jump the previous session, when a Google research report eased fears that quantum computing threatens crypto."
+    },
+    {
+      "id": 5,
+      "title": "Quantum computers could crack bitcoin in just 21 seconds, Google says",
+      "source": "The Independent",
+      "published": "2026-12-10T17:33:21+00:00",
+      "url": "https://www.independent.co.uk/tech/quantum-computer-bitcoin-google-crypto-b3100510.html",
+      "summary": "‘My guess is that vulnerable systems will have transitioned to post-quantum cryptography well before this attack could be used,’ researcher says"
+    },
+    {
+      "id": 6,
+      "title": "DoorDash expands futuristic delivery service to millions more Americans",
+      "source": "TheStreet",
+      "published": "2026-12-10T17:33:00+00:00",
+      "url": "https://www.thestreet.com/retail/doordash-alphabet-wing-expands-futuristic-delivery-service-drone-to-millions-more-americans",
+      "summary": "The food delivery giant is expanding its partnership with Alphabet, bringing a different delivery service to 10 new cities."
+    },
+    {
+      "id": 7,
+      "title": "$10,000 in Apple Stock vs. $10,000 in Alphabet: Which Could Be Worth More by 2030?",
+      "source": "24/7 Wall St.",
+      "published": "2026-12-10T17:17:27+00:00",
+      "url": "https://247wallst.com/investing/2026/12/10/10000-in-apple-stock-vs-10000-in-alphabet-which-could-be-worth-more-by-2030/",
+      "summary": "One megacap just posted a record year and sits near its high, while the other is down for 2026 despite a cloud business that doubled. A five-year model puts the same $10,000 on very different paths, and the confidence scores tell a surprising story."
+    }
+  ],
+  "ai": "**News summary:** The price may fall slightly, as recent news highlights mixed performance and potential risks to Alphabet's stock.\n\n**Reasons:** Google's smart glasses are a positive development, but they may not significantly impact the stock price in the short term [2].; Alphabet's quantum deal with MIT could be seen as a long-term positive, but the share price has slipped over the past quarter [3].; The news about quantum computers potentially cracking Bitcoin could negatively impact the stock if investors are concerned about Alphabet's exposure [5].\n\n**Historical context:** The historical median close is slightly above the current adjusted close, indicating a recent decline.\n\n**What could change this:** The estimate could be wrong if the market reacts positively to the smart glasses launch or if there are unexpected developments in the quantum computing space.\n\n**Headlines used:** [1], [2], [3], [5]",
+  "news_outlook": {
+    "estimated_close": 271.78,
+    "change_pct": -0.07353885515439806,
+    "direction": "down",
+    "summary": "The price may fall slightly, as recent news highlights mixed performance and potential risks to Alphabet's stock.",
+    "reasons": [
+      "Google's smart glasses are a positive development, but they may not significantly impact the stock price in the short term [2].",
+      "Alphabet's quantum deal with MIT could be seen as a long-term positive, but the share price has slipped over the past quarter [3].",
+      "The news about quantum computers potentially cracking Bitcoin could negatively impact the stock if investors are concerned about Alphabet's exposure [5]."
+    ],
+    "historical_context": "The historical median close is slightly above the current adjusted close, indicating a recent decline.",
+    "risks": "The estimate could be wrong if the market reacts positively to the smart glasses launch or if there are unexpected developments in the quantum computing space.",
+    "news_ids": [
+      1,
+      2,
+      3,
+      5
+    ]
+  },
+  "warnings": []
+}

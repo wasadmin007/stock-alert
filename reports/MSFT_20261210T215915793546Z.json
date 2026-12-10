@@ -1,0 +1,86 @@
+{
+  "symbol": "MSFT",
+  "generated_utc": "2026-12-10T21:59:15.403234+00:00",
+  "price_session": "2026-12-10",
+  "metrics": {
+    "reference_price": 441.6000061035156,
+    "adjusted_close": 441.6000061035156,
+    "ma20": 485.99533996582034,
+    "ma50": 511.78242736816406,
+    "rsi": 32.28804655840402,
+    "volume_ratio": 0.8779404479593841,
+    "volatility_annualized_pct": 33.11450709138878,
+    "five_day_return_pct": -5.461236121691382,
+    "last_return_pct": -3.557624762232292,
+    "flags": [
+      "Adjusted close below 20-session average",
+      "Adjusted close below 50-session average",
+      "Lost at least 5% in last five sessions"
+    ],
+    "horizons": {
+      "1": {
+        "sessions": 1,
+        "threshold_pct": 5.0,
+        "observations": 252,
+        "sharp_decline_frequency_pct": 0.3968253968253968,
+        "sharp_rise_frequency_pct": 1.5873015873015872,
+        "positive_frequency_pct": 48.41269841269841,
+        "median_return_pct": -0.05718796693569006,
+        "direction": "down",
+        "low": 431.5831210861481,
+        "median": 441.3474640380371,
+        "high": 451.6079686524281
+      },
+      "5": {
+        "sessions": 5,
+        "threshold_pct": 10.0,
+        "observations": 252,
+        "sharp_decline_frequency_pct": 1.1904761904761905,
+        "sharp_rise_frequency_pct": 3.968253968253968,
+        "positive_frequency_pct": 47.22222222222222,
+        "median_return_pct": -0.3193019681721643,
+        "direction": "down",
+        "low": 417.55606518613473,
+        "median": 440.18996859257874,
+        "high": 462.1567235972927
+      }
+    }
+  },
+  "news": [
+    {
+      "id": 1,
+      "title": "I’m 58, Took Microsoft’s Buyout and Retire Dec. 31 With $400,000 of Company Stock in My 401(k). Should I Roll It Into an IRA?",
+      "source": "24/7 Wall St.",
+      "published": "2026-12-10T20:17:00+00:00",
+      "url": "https://247wallst.com/investing/2026/12/10/im-58-took-microsofts-buyout-and-retire-dec-31-with-400000-of-company-stock-in-my-401k-should-i-roll-it-into-an-ira/",
+      "summary": "A 58-year-old who took Microsoft's buyout has $400,000 of company stock in her 401(k) that cost $80,000. Taken out as shares, the $320,000 gain is taxed at 15%. Rolled into an IRA with everything else, it is taxed later as income: $28,800 more at a 24% rate."
+    },
+    {
+      "id": 2,
+      "title": "Microsoft Quadrupled Its Anthropic Stake—Now Its Own Cash Cow Is in the Crosshairs",
+      "source": "24/7 Wall St.",
+      "published": "2026-12-10T17:45:33+00:00",
+      "url": "https://247wallst.com/investing/2026/12/10/microsoft-quadrupled-its-anthropic-stake-now-its-own-cash-cow-is-in-the-crosshairs/",
+      "summary": "Microsoft bankrolls Anthropic and rents it the servers, yet Claude's agents are learning to do the work that Microsoft's lucrative per-seat software depends on. Which side of this partnership comes out ahead when the bills come due?"
+    },
+    {
+      "id": 3,
+      "title": "Prediction: This Could Be One of the Best Stocks to Own Through 2030",
+      "source": "24/7 Wall St.",
+      "published": "2026-12-10T15:47:12+00:00",
+      "url": "https://247wallst.com/investing/2026/12/10/prediction-this-could-be-one-of-the-best-stocks-to-own-through-2030-2/",
+      "summary": "Microsoft's Azure is growing nearly 50% and a $677 billion backlog keeps swelling, yet the stock keeps sliding. Heavy AI spending has spooked investors, and one steep valuation puzzle decides whether a four-year comeback is even possible."
+    },
+    {
+      "id": 4,
+      "title": "Is IBM Stock Priced Right Against Its Peers?",
+      "source": "Trefis",
+      "published": "2026-12-10T15:33:08+00:00",
+      "url": "https://www.trefis.com/stock/ibm/articles/633557/is-ibm-stock-priced-right-against-its-peers/2026-12-10",
+      "summary": "International Business Machines stock costs more for each dollar of profit than any of its five big peers, a group that includes Microsoft and Accenture. Yet IBM's sales are growing more slowly than all but one of them. If you own IBM or are weighing it, the question is what you are getting for that higher price."
+    }
+  ],
+  "ai": null,
+  "news_outlook": null,
+  "warnings": []
+}
