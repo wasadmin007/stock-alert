@@ -141,6 +141,32 @@ if symbols:
                             'Historical-only estimates are in the analysis details below.',
                             icon=':material/info:',
                         )
+                    day_scenario = metrics['horizons']['1']
+                    st.markdown('**Next-day price scenarios from past daily moves**')
+                    scenario_cols = st.columns(3)
+                    scenario_cols[0].metric(
+                        'Lower-side scenario',
+                        f"${day_scenario['low']:,.2f}",
+                        f"-${metrics['reference_price'] - day_scenario['low']:,.2f} from last close",
+                        help='10th percentile of recent historical one-day returns. About 10% of sampled past outcomes were lower; this is not a floor.',
+                    )
+                    scenario_cols[1].metric(
+                        'Middle historical result',
+                        f"${day_scenario['median']:,.2f}",
+                        f"{day_scenario['median_return_pct']:+.2f}% from last close",
+                        help='Median of recent historical one-day returns. This is not a forecast.',
+                    )
+                    scenario_cols[2].metric(
+                        'Upper-side scenario',
+                        f"${day_scenario['high']:,.2f}",
+                        f"+${day_scenario['high'] - metrics['reference_price']:,.2f} from last close",
+                        help='90th percentile of recent historical one-day returns. About 10% of sampled past outcomes were higher; this is not a ceiling.',
+                    )
+                    st.caption(
+                        f"Past 252 one-day return windows: the middle 80% fell between "
+                        f"${day_scenario['low']:,.2f} and ${day_scenario['high']:,.2f}. "
+                        'Actual moves can fall outside this range, especially after major news.'
+                    )
                 else:
                     st.caption('No saved metrics yet. Analyze the watchlist to load this stock.')
                     metric_cols = st.columns(4)
@@ -191,12 +217,15 @@ if symbols:
                     f"{horizon['median_return_pct']:+.2f}% vs. last close",
                 )
                 column.caption(
-                    f"Middle result from {horizon['observations']} past price-change windows. "
+                    f"Middle result: ${horizon['median']:,.2f}. Lower-side scenario: ${horizon['low']:,.2f} "
+                    f"(${horizon['low'] - metrics['reference_price']:+,.2f}); upper-side scenario: "
+                    f"${horizon['high']:,.2f} (${horizon['high'] - metrics['reference_price']:+,.2f}). "
+                    f"These are the 10th and 90th percentiles of {horizon['observations']} past price-change windows. "
                     f"Historically, moves of {horizon['threshold_pct']:.0f}% or more occurred "
                     f"{horizon['sharp_decline_frequency_pct']:.1f}% down and "
                     f"{horizon['sharp_rise_frequency_pct']:.1f}% up. These are historical counts, not odds."
                 )
-            st.caption('The app has not validated these estimates against future prices, so it cannot claim they are accurate forecasts.')
+            st.caption('These values describe past price movement, not the maximum possible move or a reliable forecast. News, earnings, and market shocks can push prices outside them.')
             st.markdown('**Recent price signals**')
             st.write(
                 f"The last close was ${metrics['adjusted_close']:,.2f}. "

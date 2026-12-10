@@ -1,0 +1,147 @@
+{
+  "symbol": "NVDA",
+  "company_names": [
+    "Nvidia",
+    "NVIDIA Corporation"
+  ],
+  "generated_utc": "2026-12-10T23:13:30.207692+00:00",
+  "price_session": "2026-12-10",
+  "metrics": {
+    "reference_price": 125.56999969482422,
+    "adjusted_close": 125.56999969482422,
+    "ma20": 147.47952270507812,
+    "ma50": 186.63599822998046,
+    "rsi": 31.07609818544013,
+    "volume_ratio": 0.7117733840009309,
+    "volatility_annualized_pct": 136.84058789992557,
+    "five_day_return_pct": -16.60357734828466,
+    "last_return_pct": -5.45852072699935,
+    "flags": [
+      "Adjusted close below 20-session average",
+      "Adjusted close below 50-session average",
+      "Lost at least 5% in last five sessions",
+      "Recent volatility elevated versus historical baseline"
+    ],
+    "horizons": {
+      "1": {
+        "sessions": 1,
+        "threshold_pct": 5.0,
+        "observations": 252,
+        "sharp_decline_frequency_pct": 3.571428571428571,
+        "sharp_rise_frequency_pct": 2.380952380952381,
+        "positive_frequency_pct": 48.01587301587302,
+        "median_return_pct": -0.08194798717888196,
+        "direction": "down",
+        "low": 121.03077308644234,
+        "median": 125.46709760757378,
+        "high": 129.04755715280862
+      },
+      "5": {
+        "sessions": 5,
+        "threshold_pct": 10.0,
+        "observations": 252,
+        "sharp_decline_frequency_pct": 5.952380952380952,
+        "sharp_rise_frequency_pct": 3.571428571428571,
+        "positive_frequency_pct": 48.80952380952381,
+        "median_return_pct": -0.09033806695334934,
+        "direction": "down",
+        "low": 116.69079686063465,
+        "median": 125.45656218442659,
+        "high": 134.01633019289343
+      }
+    }
+  },
+  "news": [
+    {
+      "id": 1,
+      "title": "Dow Jones Futures: Market Dives In Ugly Day Two Fed Reaction; Nvidia Nears Lows As Recent Buys Buckle",
+      "source": "Investor's Business Daily",
+      "published": "2026-12-10T23:05:23+00:00",
+      "url": "https://www.investors.com/market-trend/stock-market-today/dow-jones-futures-market-dives-fed-reaction-nvidia-lows/?src=A00220&yptr=yahoo",
+      "summary": "The stock market dived, flashing bearish signals in a day two Fed reaction. Nvidia neared lows while recent buys faltered."
+    },
+    {
+      "id": 2,
+      "title": "Recession Chances for 2027 Are “Now 30%,” Double Normal, per Diane Swonk. An AI Unwind Would Hit Nvidia First",
+      "source": "TIKR",
+      "published": "2026-12-10T22:46:00+00:00",
+      "url": "https://www.tikr.com/blog/recession-chances-for-2027-are-now-30-double-normal-per-diane-swonk-an-ai-unwind-would-hit-nvidia-first?ref=yahoofinance&tlnk=yf-261210-cm9w3q84",
+      "summary": "Key TakeawaysKPMG chief economist Diane Swonk puts the chance of a recession in 2027 at 30%, double the usual risk, because the AI trade could unwind. Nvidia would take the first hit, since its growth depends on AI spending by customers like Microsoft, with TSMC making its chips."
+    },
+    {
+      "id": 3,
+      "title": "Nvidia sends warning on CoreWeave stock after Bank of America nod",
+      "source": "TheStreet",
+      "published": "2026-12-10T22:33:00+00:00",
+      "url": "https://www.thestreet.com/investing/stocks/nvidia-sends-warning-on-coreweave-stock-after-bank-of-america-nod",
+      "summary": "Raising billions only solved half the problem."
+    },
+    {
+      "id": 4,
+      "title": "Fmr. Intel CLO on What Boards Can Learn From Nvidia",
+      "source": "Bloomberg",
+      "published": "2026-12-10T22:24:31+00:00",
+      "url": "https://finance.yahoo.com/video/fmr-intel-clo-boards-learn-222431164.html",
+      "summary": "Jensen Huang is meeting behind closed doors with the House Intelligence Committee as NVIDIA faces questions following a delayed 10-Q filing. April Miller Boyce, Former Chief Legal Officer at Intel, says compliance risks of this kind should reach the audit committee and full board if material. She speaks with Romaine Bostick on \"The Close.\""
+    },
+    {
+      "id": 5,
+      "title": "Republicans Not Happy With Huang's Answers in Hearing",
+      "source": "Bloomberg",
+      "published": "2026-12-10T22:18:32+00:00",
+      "url": "https://finance.yahoo.com/video/republicans-not-happy-huangs-answers-221832258.html",
+      "summary": "Nvidia Corp. Chief Executive Officer Jensen Huang met with members of the House Intelligence Committee on Thursday behind closed doors. After the meeting, many Republican lawmakers said they were not happy with Huang's answers. Bloomberg's Kailey Leinz reports."
+    },
+    {
+      "id": 6,
+      "title": "Stock Market Today, Dec. 10: Nvidia Slides on Possible Fines and Export-Control Risks in Late 10-Q",
+      "source": "Motley Fool",
+      "published": "2026-12-10T22:15:14+00:00",
+      "url": "https://www.fool.com/coverage/stock-market-today/2026/12/10/stock-market-today-dec-10-nvidia-slides-on-possible-fines-and-export-control-risks-in-late-10-q/",
+      "summary": "Today, Dec. 10, 2026, the chipmaker's delayed quarterly filing flagged possible fines and kept investors watching its compliance exposure."
+    },
+    {
+      "id": 7,
+      "title": "Palantir's Alex Karp praises Nvidia CEO Jensen Huang as a 'titan' of AI industry",
+      "source": "Yahoo Finance Video",
+      "published": "2026-12-10T22:09:44+00:00",
+      "url": "https://finance.yahoo.com/video/palantirs-alex-karp-praises-nvidia-ceo-jensen-huang-as-a-titan-of-ai-industry-220944735.html",
+      "summary": "Palantir (PLTR) CEO Alex Karp joins Deirdre Bosa, Live from AIPCon to discuss the state of the AI revolution, Palantir's role in shaping AI adoption in the US and abroad, and his views on Nvidia (NVDA) and its CEO, Jensen Huang. \"Jensen is an incredibly strong leader,\" said Karp."
+    },
+    {
+      "id": 8,
+      "title": "Could Washington's AI pushback end up hindering open-weight models?",
+      "source": "Yahoo Finance Video",
+      "published": "2026-12-10T22:05:04+00:00",
+      "url": "https://finance.yahoo.com/video/could-washingtons-ai-pushback-end-up-hindering-open-weight-models-220504392.html",
+      "summary": "The Nvidia-backed (NVDA) startup Baseten raised $3 billion in its latest funding round at a $30 billion valuation.\n\nBaseten CEO Tuhin Srivastava sits down with Deirdre Bosa to discuss what Washington's latest stance on the AI frontier could mean for open-weight models."
+    },
+    {
+      "id": 9,
+      "title": "Nvidia's 'fourfold' developments are driving the tech sell-off: Strategist",
+      "source": "Yahoo Finance Video",
+      "published": "2026-12-10T22:01:29+00:00",
+      "url": "https://finance.yahoo.com/video/nvidias-fourfold-developments-are-driving-the-tech-sell-off-strategist-220129751.html",
+      "summary": "All three major US stock indexes (^DJI, ^GSPC, ^IXIC) closed in the red on Thursday, with tech names like Nvidia (NVDA) driving much of the market's downturn.\n\nBaird tech strategist Ted Mortonson sits down with Deirdre Bosa to highlight the primary drivers of the market action."
+    },
+    {
+      "id": 10,
+      "title": "Nvidia CEO Huang lays out sweeping export controls in statement to House Intelligence Committee",
+      "source": "Yahoo Finance",
+      "published": "2026-12-10T18:55:06+00:00",
+      "url": "https://finance.yahoo.com/technology/article/nvidia-ceo-huang-lays-out-sweeping-export-controls-in-statement-to-house-intelligence-committee-191504873.html",
+      "summary": "Jensen Huang has laid out new business model for Nvidia to prevent chip smuggling."
+    },
+    {
+      "id": 11,
+      "title": "Nvidia leads stock market sell-off, wiping $1.9 trillion off Wall Street",
+      "source": "Yahoo Finance",
+      "published": "2026-12-10T17:52:29+00:00",
+      "url": "https://finance.yahoo.com/markets/article/stock-market-sell-off-wipes-15-trillion-off-wall-street-as-nvidia-sinks-to-november-low-185226768.html",
+      "summary": "Nearly every S&P 500 stock is falling as inflation and turmoil at Nvidia weigh on Wall Street."
+    }
+  ],
+  "ai": null,
+  "news_outlook": null,
+  "warnings": []
+}
