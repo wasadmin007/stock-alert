@@ -1,5 +1,6 @@
 import json
 import os
+import pandas as pd
 import streamlit as st
 from agent import (
     REPORTS,
@@ -11,6 +12,7 @@ from agent import (
     save_report,
 )
 from monitor import evaluate
+from movers import load_latest_movers
 
 st.set_page_config(page_title='Stock intelligence', page_icon=':material/monitoring:', layout='wide')
 
@@ -150,6 +152,38 @@ def render_next_hour_scenario(metrics):
     )
 
 
+def render_sidebar_movers():
+    scan = load_latest_movers()
+    st.subheader('Daily top gainers', icon=':material/trending_up:')
+    if not scan:
+        st.caption('No daily scan saved yet. Run `python movers.py` at 10:00 AM Eastern.')
+        return
+    st.caption(
+        f"Latest scan: {scan.get('generated_utc', 'unknown time')[:16].replace('T', ' ')} UTC · "
+        f"{scan.get('universe_count', 0):,} listed symbols checked"
+    )
+    movers = scan.get('movers', [])
+    if movers:
+        display = pd.DataFrame([
+            {
+                'Ticker': row['symbol'],
+                'Price': f"${row['price']:,.2f}",
+                'Change $': f"${row['dollar_change']:+,.2f}",
+                'Change %': f"{row['percent_change']:+.2f}%",
+            }
+            for row in movers
+        ])
+        st.dataframe(display, hide_index=True, height=560)
+    else:
+        st.caption('The scan returned no positive movers with usable intraday data.')
+    if scan.get('failed_batches'):
+        st.warning(
+            f"{scan['failed_batches']} data batches failed, so this is a partial list.",
+            icon=':material/warning:',
+        )
+    st.caption(scan.get('warning', ''))
+
+
 st.subheader('Stock intelligence', icon=':material/monitoring:')
 st.caption('US equities · latest completed session · research context, not trading advice')
 try:
@@ -192,6 +226,8 @@ with st.sidebar:
         enabled = st.session_state.get('mobile_ai_enabled', False)
         model = st.session_state.get('mobile_ollama_model', default_model)
         desktop_run = False
+
+    render_sidebar_movers()
 
 if view_mode == 'Mobile':
     mobile_run = False

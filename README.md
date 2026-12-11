@@ -43,6 +43,25 @@ Optional macOS/Linux cron example: weekdays at 6 PM in the machine's local timez
 0 18 * * 1-5 cd /ABSOLUTE/PATH/stock-agent && .venv/bin/python agent.py --stocks NVDA,AMD,MSFT,GOOGL --model qwen2.5:7b >> agent.log 2>&1
 ```
 
+## Daily U.S. top-gainers list
+
+The left sidebar can show up to 50 U.S. stocks with the largest gain since the prior close, ranked by percentage gain and also showing the dollar gain. It is a best-effort Yahoo Finance scan of the Nasdaq Trader listed-equities files; it excludes ETFs and test symbols. To reduce throttling, the scan requests 25 symbols at a time, processes batches sequentially, and waits two seconds between them. It can still be slow, partial, delayed, or rate-limited.
+
+Run the scan once to create the sidebar data:
+
+```bash
+python movers.py
+```
+
+To run it on weekdays at 10:00 AM Eastern Time, add this cron entry manually. The machine must be running, awake, and connected to the internet:
+
+```cron
+CRON_TZ=America/New_York
+0 10 * * 1-5 cd /ABSOLUTE/PATH/stock-agent && .venv/bin/python movers.py >> movers.log 2>&1
+```
+
+The S&P 500 is included because it is part of the broader U.S.-listed universe. The table is a market-movement screen, not a recommendation or an indication that the gain will continue.
+
 The machine must be running and awake, have network access, and Ollama must be running for AI output. Cron is not a guaranteed scheduler on a sleeping laptop. The separate monitor.py command below provides automatic alerts. Holiday runs use the last completed session.
 
 ## What the numbers mean
