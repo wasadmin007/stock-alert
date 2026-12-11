@@ -49,8 +49,5 @@ jobs:
         run: |
           test -n "$S3_BUCKET" || { echo 'Set the S3_BUCKET repository variable.'; exit 1; }
           test -n "$AWS_REGION" || { echo 'Set the AWS_REGION repository variable.'; exit 1; }
-          aws s3api put-object \
-            --bucket "$S3_BUCKET" \
-            --key movers.json \
-            --body movers.json \
-            --content-type application/json
+          chmod +x upload_movers_s3.sh
+          ./upload_movers_s3.sh

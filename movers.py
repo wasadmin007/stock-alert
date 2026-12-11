@@ -14,6 +14,7 @@ import requests
 
 ROOT = Path(__file__).resolve().parent
 MOVERS = ROOT / 'movers.json'
+MOVERS_SOURCE_URL = 'https://stoackintel.s3.us-east-2.amazonaws.com/movers.json'
 NASDAQ_LISTED = 'https://www.nasdaqtrader.com/dynamic/SymDir/nasdaqlisted.txt'
 OTHER_LISTED = 'https://www.nasdaqtrader.com/dynamic/SymDir/otherlisted.txt'
 
@@ -116,11 +117,15 @@ def scan_us_movers(batch_size=25, pause_seconds=2, max_symbols=None):
     return result
 
 
-def load_latest_movers():
+def load_latest_movers(url=MOVERS_SOURCE_URL, timeout=15):
+    """Load the latest published movers file from the public S3 object."""
     try:
-        return json.loads(MOVERS.read_text(encoding='utf-8'))
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        response = requests.get(url, timeout=timeout)
+        response.raise_for_status()
+        result = response.json()
+    except (requests.RequestException, ValueError):
         return None
+    return result if isinstance(result, dict) else None
 
 
 if __name__ == '__main__':

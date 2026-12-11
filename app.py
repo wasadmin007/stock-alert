@@ -153,11 +153,17 @@ def render_next_hour_scenario(metrics):
     )
 
 
+@st.cache_data(ttl='10m', show_spinner=False)
+def load_sidebar_movers():
+    """Read the public daily movers file without fetching S3 on every rerun."""
+    return load_latest_movers()
+
+
 def render_sidebar_movers():
-    scan = load_latest_movers()
+    scan = load_sidebar_movers()
     st.subheader('Daily top gainers', icon=':material/trending_up:')
     if not scan:
-        st.caption('No daily scan saved yet. Run `python movers.py` at 10:00 AM Eastern.')
+        st.caption('The published daily movers file is unavailable. It is normally refreshed at 10:00 AM Eastern.')
         return
     st.caption(
         f"Latest scan: {scan.get('generated_utc', 'unknown time')[:16].replace('T', ' ')} UTC · "

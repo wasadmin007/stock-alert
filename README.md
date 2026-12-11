@@ -45,7 +45,7 @@ Optional macOS/Linux cron example: weekdays at 6 PM in the machine's local timez
 
 ## Daily U.S. top-gainers list
 
-The left sidebar can show up to 50 U.S. stocks with the largest gain since the prior close, ranked by percentage gain and also showing the dollar gain. It is a best-effort Yahoo Finance scan of the Nasdaq Trader listed-equities files; it excludes ETFs and test symbols. To reduce throttling, the scan requests 25 symbols at a time, processes batches sequentially, and waits two seconds between them. It can still be slow, partial, delayed, or rate-limited.
+The left sidebar loads the published scan from `https://stoackintel.s3.us-east-2.amazonaws.com/movers.json` and can show up to 50 U.S. stocks with the largest gain since the prior close, ranked by percentage gain and also showing the dollar gain. It is a best-effort Yahoo Finance scan of the Nasdaq Trader listed-equities files; it excludes ETFs and test symbols. To reduce throttling, the scan requests 25 symbols at a time, processes batches sequentially, and waits two seconds between them. It can still be slow, partial, delayed, or rate-limited.
 
 Run the scan once to create the sidebar data:
 
@@ -69,6 +69,12 @@ Configure the AWS CLI for the restricted `upload` IAM user, then set the bucket 
 ```bash
 chmod +x run_movers_upload.sh
 S3_BUCKET=YOUR-BUCKET AWS_PROFILE=upload ./run_movers_upload.sh
+```
+
+The helper first runs `movers.py`, then calls `upload_movers_s3.sh`. To upload an already-created result without scanning again:
+
+```bash
+S3_BUCKET=YOUR-BUCKET AWS_PROFILE=upload ./upload_movers_s3.sh
 ```
 
 To run it every day at 10:00 AM Eastern Time, open `crontab -e` and add the following. Replace `YOUR-BUCKET` with your real bucket name. Cron does not load your normal terminal profile, so the `PATH` is set explicitly for the AWS CLI.

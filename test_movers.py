@@ -1,8 +1,9 @@
 import unittest
+from unittest.mock import Mock, patch
 
 import pandas as pd
 
-from movers import parse_listing, rank_movers
+from movers import load_latest_movers, parse_listing, rank_movers
 
 
 class MoversTests(unittest.TestCase):
@@ -29,6 +30,18 @@ class MoversTests(unittest.TestCase):
         self.assertEqual(movers[0]['symbol'], 'AAPL')
         self.assertAlmostEqual(movers[0]['percent_change'], 5)
         self.assertAlmostEqual(movers[0]['dollar_change'], 5)
+
+    @patch('movers.requests.get')
+    def test_load_latest_movers_reads_published_json(self, mock_get):
+        response = Mock()
+        response.json.return_value = {'movers': [{'symbol': 'AAPL'}]}
+        mock_get.return_value = response
+
+        result = load_latest_movers('https://example.test/movers.json')
+
+        self.assertEqual(result, {'movers': [{'symbol': 'AAPL'}]})
+        mock_get.assert_called_once_with('https://example.test/movers.json', timeout=15)
+        response.raise_for_status.assert_called_once()
 
 
 if __name__ == '__main__':
