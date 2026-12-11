@@ -48,8 +48,17 @@ except Exception:
 ollama_base_url = ollama_base_url or 'http://127.0.0.1:11434'
 is_ollama_cloud = ollama_base_url.rstrip('/').casefold() == 'https://ollama.com'
 default_model = 'gemma4:31b' if is_ollama_cloud else 'qwen2.5:7b'
+user_agent = st.context.headers.get('User-Agent', '').casefold()
+mobile_default = any(token in user_agent for token in ('android', 'iphone', 'ipad', 'mobile'))
 with st.sidebar:
     stocks = st.text_input('Watchlist', 'NVDA, AMD, MSFT, GOOGL')
+    view_mode = st.segmented_control(
+        'Dashboard layout',
+        ['Desktop', 'Mobile'],
+        default='Mobile' if mobile_default else 'Desktop',
+        key='dashboard_layout',
+        help='Mobile layout shows one stock at a time in a single-column view.',
+    )
     enabled = st.checkbox(
         'Use local Ollama for news-based estimate',
         value=False,
@@ -116,6 +125,113 @@ if symbols:
     if st.session_state.get('news_symbol') not in symbols:
         st.session_state['news_symbol'] = symbols[0]
 
+if symbols and view_mode == 'Mobile':
+    st.subheader('Mobile stock view', icon=':material/phone_iphone:')
+    mobile_symbol = st.selectbox('Choose a stock', symbols, key='mobile_stock')
+    mobile_report = reports.get(mobile_symbol)
+    if mobile_report:
+        metrics = mobile_report['metrics']
+        st.caption(f"Last completed close · {mobile_report.get('price_session', 'date unavailable')}")
+        st.metric('Last close', f"${metrics['reference_price']:,.2f}")
+        quick_metrics = st.columns(2)
+        quick_metrics[0].metric('5-day change', f"{metrics['five_day_return_pct']:+.2f}%")
+        quick_metrics[1].metric('RSI momentum', f"{metrics['rsi']:.1f} / 100")
+
+        outlook = mobile_report.get('news_outlook')
+        if outlook:
+            forecast_change = outlook['estimated_close'] - metrics['reference_price']
+            change_label = (
+                f"${forecast_change:+,.2f} ({outlook['change_pct']:+.2f}%) vs. last close"
+            )
+            forecast_text = (
+                f"**Next session estimate: ${outlook['estimated_close']:,.2f}**\n\n"
+                f"{change_label}\n\n"
+                f"**Why:** {outlook['summary']}\n\n"
+                'Experimental estimate, not a reliable or validated forecast.'
+            )
+            if outlook['direction'] == 'up':
+                st.success(forecast_text, icon=':material/trending_up:')
+            elif outlook['direction'] == 'down':
+                st.error(forecast_text, icon=':material/trending_down:')
+            else:
+                st.info(forecast_text, icon=':material/trending_flat:')
+        else:
+            st.info(
+                'News estimate is unavailable. Enable Ollama and analyze this stock; matched recent headlines are required.',
+                icon=':material/info:',
+            )
+            for warning in mobile_report.get('warnings', []):
+                st.warning(warning)
+
+        day_scenario = metrics['horizons']['1']
+        st.markdown('**Possible next-day price range from past moves**')
+        st.metric(
+            'Lower-side example',
+            f"${day_scenario['low']:,.2f}",
+            f"${day_scenario['low'] - metrics['reference_price']:+,.2f} from last close",
+        )
+        st.metric(
+            'Middle historical result',
+            f"${day_scenario['median']:,.2f}",
+            f"{day_scenario['median_return_pct']:+.2f}% from last close",
+        )
+        st.metric(
+            'Upper-side example',
+            f"${day_scenario['high']:,.2f}",
+            f"${day_scenario['high'] - metrics['reference_price']:+,.2f} from last close",
+        )
+        st.caption('These are historical examples, not limits or guaranteed predictions.')
+
+        st.subheader(f'{mobile_symbol} news', icon=':material/newspaper:')
+        news_items = mobile_report.get('news', [])
+        if news_items:
+            with st.container(height=480, border=True):
+                for item in news_items:
+                    st.markdown(f"**{item['title']}**")
+                    st.caption(f"[{item['id']}] {item['source']} · {item['published'][:10]}")
+                    if item.get('summary'):
+                        st.write(item['summary'])
+                    if item.get('url'):
+                        st.link_button(
+                            'Open article', item['url'],
+                            icon=':material/open_in_new:', width='stretch',
+                        )
+        else:
+            st.info(f'No recent headlines matched {mobile_symbol}.')
+
+        with st.expander('More analysis and signals'):
+            st.write(
+                f"20-day average: ${metrics['ma20']:,.2f}. "
+                f"50-day average: ${metrics['ma50']:,.2f}. "
+                f"20-day price swings: {metrics['volatility_annualized_pct']:.1f}% annualized."
+            )
+            for flag in metrics['flags']:
+                st.warning(flag)
+            if not metrics['flags']:
+                st.caption('No configured technical flags detected.')
+            for event in evaluate(mobile_report):
+                if event['direction'] == 'down':
+                    st.warning(event['message'])
+                else:
+                    st.success(event['message'])
+            if mobile_report.get('ai'):
+                st.markdown('**AI analysis**')
+                st.markdown(mobile_report['ai'])
+            for warning in mobile_report.get('warnings', []):
+                st.warning(warning)
+            st.download_button(
+                'Download JSON report',
+                json.dumps(mobile_report, indent=2),
+                file_name=f'{mobile_symbol}_report.json',
+                mime='application/json',
+                key=f'mobile_download_{mobile_symbol}',
+                icon=':material/download:',
+                width='stretch',
+            )
+    else:
+        st.info(f'No saved report for {mobile_symbol} yet. Use Analyze watchlist in the sidebar.')
+
+if symbols and view_mode == 'Desktop':
     overview, news_panel = st.columns([2.15, 1], gap='large')
     with overview:
         st.subheader('Watchlist overview', icon=':material/leaderboard:')
