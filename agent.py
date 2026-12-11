@@ -14,6 +14,23 @@ ROOT = Path(__file__).resolve().parent
 REPORTS = ROOT / 'reports'
 
 
+def report_is_fresh(report, now=None, max_age=timedelta(minutes=30)):
+    generated = report.get('generated_utc')
+    if not isinstance(generated, str):
+        return False
+    try:
+        generated_at = datetime.fromisoformat(generated.replace('Z', '+00:00'))
+    except ValueError:
+        return False
+    if generated_at.tzinfo is None:
+        generated_at = generated_at.replace(tzinfo=timezone.utc)
+    current_time = now or datetime.now(timezone.utc)
+    if current_time.tzinfo is None:
+        current_time = current_time.replace(tzinfo=timezone.utc)
+    age = current_time.astimezone(timezone.utc) - generated_at.astimezone(timezone.utc)
+    return timedelta(0) <= age < max_age
+
+
 def parse_symbols(text):
     result = list(dict.fromkeys(re.split(r'[\s,]+', text.strip().upper())))
     if not result or not all(re.fullmatch(r'[A-Z][A-Z0-9.-]{0,11}', s) for s in result):

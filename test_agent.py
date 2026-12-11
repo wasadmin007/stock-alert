@@ -1,8 +1,8 @@
 import unittest
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import pandas as pd
 import numpy as np
-from agent import normalize_news, parse_news_outlook, parse_symbols, statistics
+from agent import normalize_news, parse_news_outlook, parse_symbols, report_is_fresh, statistics
 
 class AgentTests(unittest.TestCase):
     def test_historical_scenarios(self):
@@ -57,6 +57,15 @@ class AgentTests(unittest.TestCase):
         content='{"estimated_close":101,"summary":"Headline [9]","historical_context":"Past moves were mixed.","news_ids":[9]}'
         with self.assertRaises(ValueError):
             parse_news_outlook(content,{'reference_price':100.0},[{'id':1}])
+    def test_report_freshness_uses_30_minute_cutoff(self):
+        now=datetime(2026,12,10,12,30,tzinfo=timezone.utc)
+        fresh={'generated_utc':(now-timedelta(minutes=29,seconds=59)).isoformat()}
+        expired={'generated_utc':(now-timedelta(minutes=30)).isoformat()}
+        future={'generated_utc':(now+timedelta(seconds=1)).isoformat()}
+        self.assertTrue(report_is_fresh(fresh,now))
+        self.assertFalse(report_is_fresh(expired,now))
+        self.assertFalse(report_is_fresh(future,now))
+        self.assertFalse(report_is_fresh({'generated_utc':'not-a-timestamp'},now))
     def test_tickers(self):
         self.assertEqual(parse_symbols('nvda, AMD NVDA'),['NVDA','AMD'])
         with self.assertRaises(ValueError): parse_symbols('../NVDA')

@@ -1,7 +1,7 @@
 import json
 import os
 import streamlit as st
-from agent import REPORTS, analyze, news_mentions_symbol, parse_symbols, save_report
+from agent import REPORTS, analyze, news_mentions_symbol, parse_symbols, report_is_fresh, save_report
 from monitor import evaluate
 
 st.set_page_config(page_title='Stock intelligence', page_icon=':material/monitoring:', layout='wide')
@@ -86,7 +86,13 @@ for symbol, report in reports.items():
         report['news'] = related_news
 failures = {}
 if run and symbols:
+    reused_symbols = []
+    refreshed_symbols = []
     for symbol in symbols:
+        existing_report = reports.get(symbol)
+        if existing_report and report_is_fresh(existing_report):
+            reused_symbols.append(symbol)
+            continue
         with st.spinner(f'Analyzing {symbol}…'):
             try:
                 report = analyze(
@@ -97,9 +103,14 @@ if run and symbols:
                 )
                 save_report(report)
                 reports[symbol] = report
+                refreshed_symbols.append(symbol)
             except Exception as exc:
                 failures[symbol] = str(exc)
     st.session_state['reports_by_symbol'] = reports
+    if reused_symbols:
+        st.caption(f"Reused reports less than 30 minutes old: {', '.join(reused_symbols)}")
+    if refreshed_symbols:
+        st.caption(f"Fetched fresh reports: {', '.join(refreshed_symbols)}")
 
 if symbols:
     if st.session_state.get('news_symbol') not in symbols:
