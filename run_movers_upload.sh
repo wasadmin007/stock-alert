@@ -1,4 +1,4 @@
-#!/bin/zsh
+#!/usr/bin/env bash
 # Run the daily movers scan and upload only its JSON output to S3.
 
 set -euo pipefail

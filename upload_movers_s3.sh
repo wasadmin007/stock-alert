@@ -1,4 +1,4 @@
-#!/bin/zsh
+#!/usr/bin/env bash
 # Upload an existing movers.json file to S3. This script does not run the scan.
 
 set -euo pipefail
@@ -9,13 +9,13 @@ S3_KEY="${S3_KEY:-movers.json}"
 AWS_PROFILE="${AWS_PROFILE:-}"
 
 if ! AWS_BIN="$(command -v aws)"; then
-    print -u2 'AWS CLI was not found. Install it and ensure its directory is in PATH.'
+    echo 'AWS CLI was not found. Install it and ensure its directory is in PATH.' >&2
     exit 1
 fi
 
 MOVERS_FILE="$PROJECT_DIR/movers.json"
 if [[ ! -f "$MOVERS_FILE" ]]; then
-    print -u2 "Movers data was not found: $MOVERS_FILE"
+    echo "Movers data was not found: $MOVERS_FILE" >&2
     exit 1
 fi
 

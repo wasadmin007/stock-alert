@@ -19,6 +19,7 @@ jobs:
     timeout-minutes: 120
     environment: prod
     env:
+      PROJECT_DIR: ${{ github.workspace }}
       S3_BUCKET: ${{ secrets.BUCKETNAME }}
       AWS_REGION: us-east-2
 
