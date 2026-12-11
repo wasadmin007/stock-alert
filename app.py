@@ -50,15 +50,9 @@ is_ollama_cloud = ollama_base_url.rstrip('/').casefold() == 'https://ollama.com'
 default_model = 'gemma4:31b' if is_ollama_cloud else 'qwen2.5:7b'
 user_agent = st.context.headers.get('User-Agent', '').casefold()
 mobile_default = any(token in user_agent for token in ('android', 'iphone', 'ipad', 'mobile'))
+view_mode = 'Mobile' if mobile_default else 'Desktop'
 with st.sidebar:
     stocks = st.text_input('Watchlist', 'NVDA, AMD, MSFT, GOOGL')
-    view_mode = st.segmented_control(
-        'Dashboard layout',
-        ['Desktop', 'Mobile'],
-        default='Mobile' if mobile_default else 'Desktop',
-        key='dashboard_layout',
-        help='Mobile layout shows one stock at a time in a single-column view.',
-    )
     enabled = st.checkbox(
         'Use local Ollama for news-based estimate',
         value=False,
