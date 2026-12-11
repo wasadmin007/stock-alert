@@ -55,24 +55,24 @@ mobile_results_active = st.session_state.get('mobile_results_active', False)
 with st.sidebar:
     if view_mode == 'Desktop':
         stocks = st.text_input('Watchlist', 'NVDA, AMD, MSFT, GOOGL', key='desktop_watchlist')
+        enabled = st.checkbox(
+            'Use local Ollama for news-based estimate',
+            value=False,
+            help='Local runs use Ollama on this computer. Streamlit Cloud needs a remotely reachable Ollama server configured in app secrets.',
+        )
+        model = st.text_input(
+            'Ollama model name',
+            default_model,
+            disabled=not enabled,
+            help='For Ollama Cloud, use a direct API model name listed by Ollama (for example, gemma4:31b). Local Ollama can use a locally available model such as qwen2.5:7b.',
+        )
+        desktop_run = st.button('Analyze watchlist', type='primary', icon=':material/refresh:', width='stretch')
+        st.caption('For Streamlit Cloud, configure OLLAMA_BASE_URL in app secrets to point to a remote Ollama server. Otherwise, only historical context is shown.')
     else:
         stocks = st.session_state.get('mobile_watchlist', 'NVDA, AMD, MSFT, GOOGL')
-    enabled = st.checkbox(
-        'Use local Ollama for news-based estimate',
-        value=False,
-        help='Local runs use Ollama on this computer. Streamlit Cloud needs a remotely reachable Ollama server configured in app secrets.',
-    )
-    model = st.text_input(
-        'Ollama model name',
-        default_model,
-        disabled=not enabled,
-        help='For Ollama Cloud, use a direct API model name listed by Ollama (for example, gemma4:31b). Local Ollama can use a locally available model such as qwen2.5:7b.',
-    )
-    desktop_run = (
-        st.button('Analyze watchlist', type='primary', icon=':material/refresh:', width='stretch')
-        if view_mode == 'Desktop' else False
-    )
-    st.caption('For Streamlit Cloud, configure OLLAMA_BASE_URL in app secrets to point to a remote Ollama server. Otherwise, only historical context is shown.')
+        enabled = st.session_state.get('mobile_ai_enabled', False)
+        model = st.session_state.get('mobile_ollama_model', default_model)
+        desktop_run = False
 
 if view_mode == 'Mobile':
     mobile_run = False
@@ -83,19 +83,31 @@ if view_mode == 'Mobile':
             st.rerun()
     else:
         st.subheader('Your watchlist')
-        with st.form('mobile_watchlist_form'):
-            stocks = st.text_input(
-                'Stock symbols',
-                st.session_state.get('mobile_watchlist', 'NVDA, AMD, MSFT, GOOGL'),
-                key='mobile_watchlist',
-                help='Enter ticker symbols separated by commas.',
-            )
-            mobile_run = st.form_submit_button(
-                'Analyze watchlist',
-                type='primary',
-                icon=':material/analytics:',
-                width='stretch',
-            )
+        st.session_state.setdefault('mobile_watchlist', 'NVDA, AMD, MSFT, GOOGL')
+        st.session_state.setdefault('mobile_ai_enabled', False)
+        st.session_state.setdefault('mobile_ollama_model', default_model)
+        stocks = st.text_input(
+            'Stock symbols',
+            key='mobile_watchlist',
+            help='Enter ticker symbols separated by commas.',
+        )
+        enabled = st.toggle(
+            'Use Ollama for news-based estimate',
+            key='mobile_ai_enabled',
+            help='Requires a reachable Ollama server. Configure OLLAMA_BASE_URL in Streamlit Cloud secrets.',
+        )
+        model = st.text_input(
+            'Ollama model name',
+            key='mobile_ollama_model',
+            disabled=not enabled,
+            help='For Ollama Cloud use a direct API model name, such as gemma4:31b.',
+        )
+        mobile_run = st.button(
+            'Analyze watchlist',
+            type='primary',
+            icon=':material/analytics:',
+            width='stretch',
+        )
     run = mobile_run
 else:
     run = desktop_run
@@ -145,6 +157,7 @@ if run and symbols:
     st.session_state['reports_by_symbol'] = reports
     if view_mode == 'Mobile':
         st.session_state['mobile_results_active'] = True
+        mobile_results_active = True
     if reused_symbols:
         st.caption(f"Reused reports less than 30 minutes old: {', '.join(reused_symbols)}")
     if refreshed_symbols:
