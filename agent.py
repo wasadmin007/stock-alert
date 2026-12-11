@@ -101,7 +101,7 @@ def statistics(frame, reference=None):
     if volume_ratio is not None and volume_ratio >= 1.5 and daily.iloc[-1] < 0: signals.append('Down session on elevated volume')
     if daily.tail(20).std() > 1.5 * daily.tail(252).std(): signals.append('Recent volatility elevated versus historical baseline')
     horizons = {}
-    for days, threshold in [(1, .05), (5, .10)]:
+    for days, threshold in [(1, .05), (5, .10), (21, .20)]:
         returns = close.pct_change(days).dropna().tail(252)
         lo, mid, hi = returns.quantile([.10, .50, .90]).tolist()
         horizons[str(days)] = dict(sessions=days, threshold_pct=threshold*100, observations=len(returns),
@@ -114,6 +114,32 @@ def statistics(frame, reference=None):
     return dict(reference_price=price, adjusted_close=float(close.iloc[-1]), ma20=ma20, ma50=ma50,
                 rsi=float(rsi), volume_ratio=volume_ratio, volatility_annualized_pct=float(daily.tail(20).std()*np.sqrt(252)*100),
                 five_day_return_pct=float(close.pct_change(5).iloc[-1]*100), last_return_pct=float(daily.iloc[-1]*100), flags=signals, horizons=horizons)
+
+
+def hourly_scenario(frame, reference):
+    """Return a next-hour historical scenario from recent completed hourly bars."""
+    if 'Close' not in frame:
+        return None
+    try:
+        reference = float(reference)
+    except (TypeError, ValueError):
+        return None
+    close = frame['Close'].dropna().astype(float)
+    close = close[close > 0]
+    if len(close) < 25 or not math.isfinite(reference) or reference <= 0:
+        return None
+    returns = close.pct_change().dropna().tail(252)
+    if len(returns) < 24:
+        return None
+    low_return, median_return, high_return = returns.quantile([.10, .50, .90]).tolist()
+    return {
+        'observations': len(returns),
+        'reference_price': float(reference),
+        'low': float(reference * (1 + low_return)),
+        'median': float(reference * (1 + median_return)),
+        'high': float(reference * (1 + high_return)),
+        'median_return_pct': float(median_return * 100),
+    }
 
 
 def ensure_adjusted_close(frame):
@@ -130,6 +156,28 @@ COMPANY_NAMES = {
     'GOOGL': ('Alphabet', 'Google'),
     'MSFT': ('Microsoft',),
     'NVDA': ('Nvidia',),
+}
+
+# Curated, directional relationships for the starter watchlist. These are research
+# prompts, not a complete supplier/customer graph and not a claim of causation.
+RELATED_COMPANIES = {
+    'AMD': ('NVDA', 'TSM', 'INTC'),
+    'GOOGL': ('MSFT', 'NVDA', 'AMD'),
+    'MSFT': ('GOOGL', 'NVDA', 'AMZN'),
+    'NVDA': ('TSM', 'AMD', 'MSFT', 'GOOGL'),
+}
+SECTOR_BENCHMARKS = {
+    'Technology': 'XLK',
+    'Communication Services': 'XLC',
+    'Consumer Cyclical': 'XLY',
+    'Consumer Defensive': 'XLP',
+    'Financial Services': 'XLF',
+    'Healthcare': 'XLV',
+    'Industrials': 'XLI',
+    'Energy': 'XLE',
+    'Basic Materials': 'XLB',
+    'Real Estate': 'XLRE',
+    'Utilities': 'XLU',
 }
 
 
@@ -203,6 +251,111 @@ def normalize_news(raw, now=None, max_age_days=7, symbol=None, company_names=())
         items.append(dict(title=title, source=str(source), published=dt.isoformat(), url=url, summary=str(content.get('summary') or '')[:1200]))
     items.sort(key=lambda x:x['published'], reverse=True)
     return [dict(id=i+1, **item) for i,item in enumerate(items[:20])]
+
+
+def percentage_change(prices, sessions):
+    """Return a completed-session percentage change or None when unavailable."""
+    close = pd.Series(prices).dropna().astype(float)
+    if len(close) <= sessions or close.iloc[-sessions - 1] <= 0:
+        return None
+    return float((close.iloc[-1] / close.iloc[-sessions - 1] - 1) * 100)
+
+
+def market_context(ticker, company_info):
+    """Summarize broad-market and sector performance without producing a signal."""
+    import yfinance as yf
+    sector = str(company_info.get('sector') or '').strip()
+    symbols = [('S&P 500', '^GSPC')]
+    if sector in SECTOR_BENCHMARKS:
+        symbols.append((f'{sector} sector', SECTOR_BENCHMARKS[sector]))
+    context = []
+    for label, benchmark_symbol in symbols:
+        try:
+            history = yf.Ticker(benchmark_symbol).history(period='10d', interval='1d', auto_adjust=True, timeout=20)
+            change_1d = percentage_change(history.get('Close', []), 1)
+            change_5d = percentage_change(history.get('Close', []), 5)
+            if change_1d is not None and change_5d is not None:
+                context.append({'label': label, 'symbol': benchmark_symbol, 'one_day_pct': change_1d, 'five_day_pct': change_5d})
+        except Exception:
+            continue
+    return context
+
+
+def options_expected_move(ticker, reference_price, now):
+    """Approximate the market-implied move from the nearest liquid option pair."""
+    try:
+        expirations = ticker.options
+        if not expirations:
+            return None
+        expiry = next((value for value in expirations if pd.Timestamp(value).date() >= now.date()), None)
+        if not expiry:
+            return None
+        chain = ticker.option_chain(expiry)
+        calls, puts = chain.calls.copy(), chain.puts.copy()
+        if calls.empty or puts.empty:
+            return None
+        calls['distance'] = (calls['strike'].astype(float) - reference_price).abs()
+        puts['distance'] = (puts['strike'].astype(float) - reference_price).abs()
+        call, put = calls.loc[calls['distance'].idxmin()], puts.loc[puts['distance'].idxmin()]
+        def midpoint(contract):
+            bid, ask, last = (float(contract.get(field, 0) or 0) for field in ('bid', 'ask', 'lastPrice'))
+            return (bid + ask) / 2 if bid > 0 and ask > 0 else last
+        expected_move = midpoint(call) + midpoint(put)
+        if not math.isfinite(expected_move) or expected_move <= 0:
+            return None
+        return {
+            'expiration': str(expiry),
+            'expected_move_dollars': float(expected_move),
+            'expected_move_pct': float(expected_move / reference_price * 100),
+            'call_implied_volatility': float(call.get('impliedVolatility')) if pd.notna(call.get('impliedVolatility')) else None,
+            'put_implied_volatility': float(put.get('impliedVolatility')) if pd.notna(put.get('impliedVolatility')) else None,
+        }
+    except Exception:
+        return None
+
+
+def research_context(symbol, ticker, company_info, reference_price, now):
+    """Collect optional research inputs. Missing provider data is normal."""
+    context = {'market': market_context(ticker, company_info), 'earnings': None, 'analyst_targets': None,
+               'eps_revisions': None, 'options_expected_move': options_expected_move(ticker, reference_price, now),
+               'related_symbols': list(RELATED_COMPANIES.get(symbol.upper(), ())), 'research_prompts': []}
+    try:
+        earnings = ticker.get_earnings_dates(limit=8)
+        if earnings is not None and not earnings.empty:
+            future = earnings[earnings.index >= pd.Timestamp(now)]
+            if not future.empty:
+                date = future.index[0]
+                context['earnings'] = {'date': date.isoformat(), 'days_until': int((date.date() - now.date()).days)}
+    except Exception:
+        pass
+    try:
+        targets = ticker.analyst_price_targets or {}
+        mean = targets.get('mean')
+        if mean is not None and math.isfinite(float(mean)) and float(mean) > 0:
+            context['analyst_targets'] = {
+                'mean': float(mean), 'low': float(targets['low']) if targets.get('low') is not None else None,
+                'high': float(targets['high']) if targets.get('high') is not None else None,
+                'analyst_count': targets.get('numberOfAnalysts'),
+            }
+    except (AttributeError, TypeError, ValueError):
+        pass
+    try:
+        revisions = ticker.eps_revisions
+        if revisions is not None and not revisions.empty and '0q' in revisions.index:
+            row = revisions.loc['0q']
+            context['eps_revisions'] = {
+                'up_30d': int(row.get('upLast30days', 0) or 0),
+                'down_30d': int(row.get('downLast30days', 0) or 0),
+            }
+    except Exception:
+        pass
+    if context['earnings'] and context['earnings']['days_until'] <= 21:
+        context['research_prompts'].append('Earnings are near: compare the reported results and guidance with consensus estimates.')
+    if context['options_expected_move']:
+        context['research_prompts'].append('Options imply a possible move by the selected expiry; it is a pricing input, not a directional forecast.')
+    if context['related_symbols']:
+        context['research_prompts'].append('Review related-company news below for supply-chain, customer, or competitive context; linkage does not prove impact.')
+    return context
 
 
 def parse_news_outlook(content, metrics, news):
@@ -319,8 +472,14 @@ def analyze(symbol, model=None, ollama_base_url=None, ollama_api_key=None):
             metrics['latest_price'] = latest_price
     except (AttributeError, KeyError, TypeError, ValueError, OverflowError):
         pass
+    try:
+        intraday = ticker.history(period='60d', interval='1h', auto_adjust=False, timeout=20)
+        metrics['next_hour'] = hourly_scenario(intraday, metrics['latest_price'])
+    except Exception:
+        metrics['next_hour'] = None
     warnings = []
     company_names = list(COMPANY_NAMES.get(symbol.upper(), ()))
+    company_info = {}
     try:
         company_info = ticker.get_info()
         for field in ('shortName', 'longName', 'displayName'):
@@ -335,6 +494,23 @@ def analyze(symbol, model=None, ollama_base_url=None, ollama_api_key=None):
         news = []
         warnings.append(f'News provider failed: {exc}')
     if not news: warnings.append('No usable recent headlines returned. This does not imply low risk.')
+    context = research_context(symbol, ticker, company_info, metrics['reference_price'], now)
+    related_news = []
+    for related_symbol in context['related_symbols']:
+        try:
+            related_ticker = yf.Ticker(related_symbol)
+            related_info = related_ticker.get_info()
+            related_names = [
+                value for field in ('shortName', 'longName', 'displayName')
+                if isinstance((value := related_info.get(field)), str) and value.strip()
+            ]
+            items = normalize_news(
+                related_ticker.get_news(count=8), now, symbol=related_symbol, company_names=related_names,
+            )
+            if items:
+                related_news.append({'symbol': related_symbol, 'items': items[:3]})
+        except Exception:
+            continue
     ai, news_outlook, err = (
         ai_analysis(symbol, news, metrics, model, ollama_base_url, ollama_api_key)
         if model else (None, None, None)
@@ -345,7 +521,7 @@ def analyze(symbol, model=None, ollama_base_url=None, ollama_api_key=None):
             f'Yahoo has not published the {expected} daily close for {symbol}; '
             f'showing the latest available completed close from {actual} instead.'
         )
-    return dict(symbol=symbol, data_symbol=data_symbol, company_names=company_names, generated_utc=now.isoformat(), price_session=str(actual), metrics=metrics, news=news, ai=ai, news_outlook=news_outlook, warnings=warnings)
+    return dict(symbol=symbol, data_symbol=data_symbol, company_names=company_names, generated_utc=now.isoformat(), price_session=str(actual), metrics=metrics, news=news, related_news=related_news, research=context, ai=ai, news_outlook=news_outlook, warnings=warnings)
 
 
 def save_report(report):

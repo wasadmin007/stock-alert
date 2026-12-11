@@ -2,6 +2,8 @@
 
 Personal research starter for US-listed equities. Runs on your computer, requires internet for market data and news. No broker connection, order execution, or paid AI API required. Optional AI uses Ollama on localhost. The first run does not install or schedule anything automatically.
 
+Each report also includes optional research context: upcoming reported earnings, analyst target and EPS-revision data, an options-implied move, broad-market and sector performance, and selected related-company headlines. Yahoo may not provide every input for every ticker. The related-company list is a small, manually curated starter map—not a complete supply-chain graph—and none of these inputs are buy/sell recommendations or dependable price forecasts.
+
 ## macOS / Linux setup
 
 Use Python 3.11 or 3.12. Open Terminal in this extracted `stock-agent` directory:

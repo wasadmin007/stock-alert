@@ -49,7 +49,108 @@ def load_latest_reports():
     return latest
 
 
-st.title('Stock intelligence', icon=':material/monitoring:')
+def render_research_context(report, symbol):
+    """Render research inputs without turning them into a trading recommendation."""
+    research = report.get('research', {})
+    if not research:
+        return
+    metrics = report['metrics']
+    st.markdown('**Research context and uncertainty**')
+    st.caption('These inputs help frame what to investigate. They are not a buy, sell, or price prediction.')
+    context_columns = st.columns(3)
+    earnings = research.get('earnings')
+    if earnings:
+        context_columns[0].metric(
+            'Next reported earnings',
+            earnings['date'][:10],
+            f"{earnings['days_until']} days away",
+        )
+    else:
+        context_columns[0].metric('Next reported earnings', 'Unavailable')
+    option_move = research.get('options_expected_move')
+    if option_move:
+        context_columns[1].metric(
+            f"Options move to {option_move['expiration']}",
+            f"±${option_move['expected_move_dollars']:,.2f}",
+            f"±{option_move['expected_move_pct']:.1f}% implied",
+            help='Approximation from the nearest at-the-money call and put. It is not a forecast or a guaranteed range.',
+        )
+    else:
+        context_columns[1].metric('Options-implied move', 'Unavailable')
+    targets = research.get('analyst_targets')
+    if targets:
+        context_columns[2].metric(
+            'Analyst target mean',
+            f"${targets['mean']:,.2f}",
+            f"{(targets['mean'] / metrics['reference_price'] - 1) * 100:+.1f}% vs. last close",
+            help='Published analyst targets can be stale or wrong and are not the app’s target or recommendation.',
+        )
+    else:
+        context_columns[2].metric('Analyst target mean', 'Unavailable')
+
+    market = research.get('market', [])
+    if market:
+        market_text = ' · '.join(
+            f"{item['label']}: {item['one_day_pct']:+.2f}% today, {item['five_day_pct']:+.2f}% over 5 sessions"
+            for item in market
+        )
+        st.caption(f'Market context: {market_text}')
+    revisions = research.get('eps_revisions')
+    if revisions:
+        st.caption(
+            f"Next-quarter EPS estimate revisions in the last 30 days: {revisions['up_30d']} up, "
+            f"{revisions['down_30d']} down. Revisions are context, not a rating."
+        )
+    for prompt in research.get('research_prompts', []):
+        st.info(prompt, icon=':material/manage_search:')
+
+    related_news = report.get('related_news', [])
+    if related_news:
+        with st.expander('Related-company news to review'):
+            st.caption(
+                'These are manually mapped suppliers, customers, competitors, or technology peers. '
+                'A related company’s news may have no effect on this stock.'
+            )
+            for related in related_news:
+                st.markdown(f"**{related['symbol']}**")
+                for item in related['items']:
+                    st.markdown(f"- [{item['title']}]({item['url']})" if item.get('url') else f"- {item['title']}")
+                    st.caption(f"{item['source']} · {item['published'][:10]}")
+
+
+def render_next_hour_scenario(metrics):
+    scenario = metrics.get('next_hour')
+    if not scenario:
+        st.info(
+            'Next-hour historical scenario is unavailable because the market-data provider did not return enough recent hourly prices.',
+            icon=':material/schedule:',
+        )
+        return
+    st.markdown('**Next-hour historical scenario**')
+    scenario_columns = st.columns(3)
+    scenario_columns[0].metric(
+        'Lower-side example',
+        f"${scenario['low']:,.2f}",
+        f"${scenario['low'] - scenario['reference_price']:+,.2f} from latest price",
+    )
+    scenario_columns[1].metric(
+        'Estimated value',
+        f"${scenario['median']:,.2f}",
+        f"{scenario['median_return_pct']:+.2f}% from latest price",
+        help='Median of recent completed hourly returns. This is an experimental estimate, not a reliable prediction.',
+    )
+    scenario_columns[2].metric(
+        'Upper-side example',
+        f"${scenario['high']:,.2f}",
+        f"${scenario['high'] - scenario['reference_price']:+,.2f} from latest price",
+    )
+    st.caption(
+        f"Based on {scenario['observations']} recent completed hourly moves. "
+        'News, market moves, and low liquidity can quickly make this estimate inaccurate.'
+    )
+
+
+st.subheader('Stock intelligence', icon=':material/monitoring:')
 st.caption('US equities · latest completed session · research context, not trading advice')
 try:
     ollama_base_url = st.secrets.get('OLLAMA_BASE_URL', os.getenv('OLLAMA_BASE_URL'))
@@ -66,7 +167,11 @@ view_mode = 'Mobile' if mobile_default else 'Desktop'
 mobile_results_active = st.session_state.get('mobile_results_active', False)
 with st.sidebar:
     if view_mode == 'Desktop':
-        stocks = st.text_input('Watchlist', 'NVDA, AMD, MSFT, GOOGL', key='desktop_watchlist')
+        stocks = st.text_input(
+            'Watchlist',
+            key='desktop_watchlist',
+            placeholder='Enter ticker(s) to watch, e.g. NVDA, MSFT',
+        )
         enabled = st.checkbox(
             'Use local Ollama for news-based estimate',
             value=False,
@@ -83,7 +188,7 @@ with st.sidebar:
         desktop_run = st.button('Analyze watchlist', type='primary', icon=':material/refresh:', width='stretch')
         st.caption('For Streamlit Cloud, configure OLLAMA_BASE_URL in app secrets to point to a remote Ollama server. Otherwise, only historical context is shown.')
     else:
-        stocks = st.session_state.get('mobile_watchlist', 'NVDA, AMD, MSFT, GOOGL')
+        stocks = st.session_state.get('mobile_watchlist', '')
         enabled = st.session_state.get('mobile_ai_enabled', False)
         model = st.session_state.get('mobile_ollama_model', default_model)
         desktop_run = False
@@ -91,18 +196,19 @@ with st.sidebar:
 if view_mode == 'Mobile':
     mobile_run = False
     if mobile_results_active:
-        stocks = st.session_state.get('mobile_watchlist', 'NVDA, AMD, MSFT, GOOGL')
+        stocks = st.session_state.get('mobile_watchlist', '')
         if st.button('Edit watchlist', icon=':material/edit:', width='stretch'):
             st.session_state['mobile_results_active'] = False
             st.rerun()
     else:
         st.subheader('Your watchlist')
-        st.session_state.setdefault('mobile_watchlist', 'NVDA, AMD, MSFT, GOOGL')
+        st.session_state.setdefault('mobile_watchlist', '')
         st.session_state.setdefault('mobile_ai_enabled', False)
         st.session_state.setdefault('mobile_ollama_model', default_model)
         stocks = st.text_input(
             'Stock symbols',
             key='mobile_watchlist',
+            placeholder='Enter ticker(s) to watch, e.g. NVDA, MSFT',
             help='Enter ticker symbols separated by commas.',
         )
         enabled = st.toggle(
@@ -126,11 +232,14 @@ if view_mode == 'Mobile':
 else:
     run = desktop_run
 
-try:
-    symbols = parse_symbols(stocks)
-except ValueError as exc:
+if stocks.strip():
+    try:
+        symbols = parse_symbols(stocks)
+    except ValueError as exc:
+        symbols = []
+        st.error(str(exc))
+else:
     symbols = []
-    st.error(str(exc))
 
 reports = load_latest_reports()
 reports.update(st.session_state.get('reports_by_symbol', {}))
@@ -165,6 +274,7 @@ if run and symbols:
             existing_report
             and stored_data_symbol == expected_data_symbol
             and report_is_fresh(existing_report)
+            and 'next_hour' in existing_report.get('metrics', {})
         ):
             reused_symbols.append(symbol)
             continue
@@ -209,6 +319,7 @@ if symbols and view_mode == 'Mobile' and mobile_results_active:
         quick_metrics = st.columns(2)
         quick_metrics[0].metric('5-day change', f"{metrics['five_day_return_pct']:+.2f}%")
         quick_metrics[1].metric('RSI momentum', f"{metrics['rsi']:.1f} / 100")
+        render_next_hour_scenario(metrics)
 
         outlook = mobile_report.get('news_outlook')
         if outlook:
@@ -259,24 +370,33 @@ if symbols and view_mode == 'Mobile' and mobile_results_active:
             for warning in mobile_report.get('warnings', []):
                 st.warning(warning)
 
-        day_scenario = metrics['horizons']['1']
-        st.markdown('**Possible next-day price range from past moves**')
-        st.metric(
-            'Lower-side example',
-            f"${day_scenario['low']:,.2f}",
-            f"${day_scenario['low'] - metrics['reference_price']:+,.2f} from last close",
-        )
-        st.metric(
-            'Middle historical result',
-            f"${day_scenario['median']:,.2f}",
-            f"{day_scenario['median_return_pct']:+.2f}% from last close",
-        )
-        st.metric(
-            'Upper-side example',
-            f"${day_scenario['high']:,.2f}",
-            f"${day_scenario['high'] - metrics['reference_price']:+,.2f} from last close",
-        )
-        st.caption('These are historical examples, not limits or guaranteed predictions.')
+        st.subheader('Historical price scenarios')
+        horizon_labels = {'1': 'Next trading day', '5': 'Next trading week', '21': 'About one trading month'}
+        for horizon_key in ('1', '5', '21'):
+            horizon = metrics['horizons'][horizon_key]
+            with st.container(border=True):
+                st.markdown(f"**{horizon_labels[horizon_key]}**")
+                st.metric(
+                    'Lower-side example',
+                    f"${horizon['low']:,.2f}",
+                    f"${horizon['low'] - metrics['reference_price']:+,.2f} vs. last close",
+                )
+                st.metric(
+                    'Middle historical result',
+                    f"${horizon['median']:,.2f}",
+                    f"{horizon['median_return_pct']:+.2f}% vs. last close",
+                )
+                st.metric(
+                    'Upper-side example',
+                    f"${horizon['high']:,.2f}",
+                    f"${horizon['high'] - metrics['reference_price']:+,.2f} vs. last close",
+                )
+                st.caption(
+                    f"Based on {horizon['observations']} historical {horizon['sessions']}-session windows. "
+                    'These are examples from past movements, not limits or guaranteed predictions.'
+                )
+
+        render_research_context(mobile_report, mobile_symbol)
 
         st.subheader(f'{mobile_symbol} news', icon=':material/newspaper:')
         news_items = mobile_report.get('news', [])
@@ -370,6 +490,7 @@ if symbols and view_mode == 'Desktop':
                         f"{metrics['volatility_annualized_pct']:.1f}%",
                         help='Annualized historical volatility. A higher number means larger recent price swings, not a direction.',
                     )
+                    render_next_hour_scenario(metrics)
                     outlook = report.get('news_outlook')
                     if outlook:
                         estimate = outlook['estimated_close']
@@ -420,32 +541,32 @@ if symbols and view_mode == 'Desktop':
                         )
                         for warning in report.get('warnings', []):
                             st.warning(warning)
-                    day_scenario = metrics['horizons']['1']
-                    st.markdown('**Next-day price scenarios from past daily moves**')
+                    st.markdown('**Historical price scenarios**')
+                    scenario_labels = {
+                        '1': 'Next trading day',
+                        '5': 'Next trading week',
+                        '21': 'About one trading month',
+                    }
                     scenario_cols = st.columns(3)
-                    scenario_cols[0].metric(
-                        'Lower-side scenario',
-                        f"${day_scenario['low']:,.2f}",
-                        f"-${metrics['reference_price'] - day_scenario['low']:,.2f} from last close",
-                        help='10th percentile of recent historical one-day returns. About 10% of sampled past outcomes were lower; this is not a floor.',
-                    )
-                    scenario_cols[1].metric(
-                        'Middle historical result',
-                        f"${day_scenario['median']:,.2f}",
-                        f"{day_scenario['median_return_pct']:+.2f}% from last close",
-                        help='Median of recent historical one-day returns. This is not a forecast.',
-                    )
-                    scenario_cols[2].metric(
-                        'Upper-side scenario',
-                        f"${day_scenario['high']:,.2f}",
-                        f"+${day_scenario['high'] - metrics['reference_price']:,.2f} from last close",
-                        help='90th percentile of recent historical one-day returns. About 10% of sampled past outcomes were higher; this is not a ceiling.',
-                    )
+                    for column, horizon_key in zip(scenario_cols, ('1', '5', '21')):
+                        horizon = metrics['horizons'][horizon_key]
+                        column.metric(
+                            scenario_labels[horizon_key],
+                            f"${horizon['median']:,.2f}",
+                            f"{horizon['median_return_pct']:+.2f}% vs. last close",
+                            help=(
+                                f"Median of {horizon['observations']} historical "
+                                f"{horizon['sessions']}-session returns. This is not a forecast."
+                            ),
+                        )
+                        column.caption(
+                            f"Middle 80% of past outcomes: ${horizon['low']:,.2f}–${horizon['high']:,.2f}."
+                        )
                     st.caption(
-                        f"Past 252 one-day return windows: the middle 80% fell between "
-                        f"${day_scenario['low']:,.2f} and ${day_scenario['high']:,.2f}. "
-                        'Actual moves can fall outside this range, especially after major news.'
+                        'These examples come from historical price movements, not a prediction or guaranteed range. '
+                        'Actual moves can fall outside them, especially after major news.'
                     )
+                    render_research_context(report, symbol)
                 else:
                     st.caption('No saved metrics yet. Analyze the watchlist to load this stock.')
                     metric_cols = st.columns(4)
@@ -483,11 +604,11 @@ if symbols and view_mode == 'Desktop':
         with st.expander(f"{symbol} · scenarios and signals"):
             metrics = report['metrics']
             st.markdown('**Estimated closes from past price changes**')
-            estimate_cols = st.columns(2)
+            estimate_cols = st.columns(3)
             for column, horizon_key, label in zip(
                 estimate_cols,
-                ('1', '5'),
-                ('Next trading day', 'Next 5 trading days'),
+                ('1', '5', '21'),
+                ('Next trading day', 'Next trading week', 'About one trading month'),
             ):
                 horizon = metrics['horizons'][horizon_key]
                 column.metric(

@@ -1,8 +1,9 @@
 import unittest
 from datetime import datetime, timedelta, timezone
+from types import SimpleNamespace
 import pandas as pd
 import numpy as np
-from agent import ensure_adjusted_close, market_data_symbol, normalize_news, parse_news_outlook, parse_symbols, report_is_fresh, statistics
+from agent import ensure_adjusted_close, hourly_scenario, market_data_symbol, normalize_news, options_expected_move, parse_news_outlook, parse_symbols, percentage_change, report_is_fresh, statistics
 
 class AgentTests(unittest.TestCase):
     def test_historical_scenarios(self):
@@ -10,8 +11,10 @@ class AgentTests(unittest.TestCase):
         report = statistics(pd.DataFrame({'Close':closes,'Volume':[1000]*300}), reference=200)
         self.assertAlmostEqual(report['horizons']['1']['median'],200.4)
         self.assertAlmostEqual(report['horizons']['5']['median'],200*1.002**5)
+        self.assertAlmostEqual(report['horizons']['21']['median'],200*1.002**21)
         self.assertEqual(report['horizons']['1']['sharp_decline_frequency_pct'],0)
         self.assertEqual(report['horizons']['5']['observations'],252)
+        self.assertEqual(report['horizons']['21']['observations'],252)
     def test_declining(self):
         closes = 100 * .94 ** np.arange(100)
         report = statistics(pd.DataFrame({'Close':closes}))
@@ -107,5 +110,31 @@ class AgentTests(unittest.TestCase):
         history = pd.DataFrame({'Close': [42000.0, 43000.0], 'Volume': [1.0, 2.0]})
         prepared = ensure_adjusted_close(history)
         self.assertEqual(prepared['Adj Close'].tolist(), [42000.0, 43000.0])
+    def test_percentage_change_requires_enough_history(self):
+        self.assertIsNone(percentage_change([100], 1))
+        self.assertAlmostEqual(percentage_change([100, 110], 1), 10)
+    def test_hourly_scenario_uses_recent_hourly_returns(self):
+        hourly = pd.DataFrame({'Close': 100 * 1.001 ** np.arange(80)})
+        scenario = hourly_scenario(hourly, 200)
+        self.assertAlmostEqual(scenario['median'], 200.2)
+        self.assertEqual(scenario['observations'], 79)
+    def test_hourly_scenario_needs_enough_bars(self):
+        self.assertIsNone(hourly_scenario(pd.DataFrame({'Close': [100] * 24}), 100))
+    def test_options_expected_move_uses_nearest_at_money_pair(self):
+        calls = pd.DataFrame([
+            {'strike': 95, 'bid': 8, 'ask': 9, 'lastPrice': 8.5, 'impliedVolatility': .3},
+            {'strike': 100, 'bid': 4, 'ask': 6, 'lastPrice': 5, 'impliedVolatility': .25},
+        ])
+        puts = pd.DataFrame([
+            {'strike': 100, 'bid': 3, 'ask': 5, 'lastPrice': 4, 'impliedVolatility': .28},
+        ])
+        ticker = SimpleNamespace(
+            options=['2026-12-18'],
+            option_chain=lambda expiry: SimpleNamespace(calls=calls, puts=puts),
+        )
+        result = options_expected_move(ticker, 100, datetime(2026, 12, 11, tzinfo=timezone.utc))
+        self.assertEqual(result['expiration'], '2026-12-18')
+        self.assertAlmostEqual(result['expected_move_dollars'], 9)
+        self.assertAlmostEqual(result['expected_move_pct'], 9)
 
 if __name__=='__main__': unittest.main()
