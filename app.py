@@ -182,30 +182,38 @@ if symbols and view_mode == 'Mobile' and mobile_results_active:
         outlook = mobile_report.get('news_outlook')
         if outlook:
             forecast_change = outlook['estimated_close'] - metrics['reference_price']
-            change_label = (
+            forecast_delta = (
                 f"${forecast_change:+,.2f} ({outlook['change_pct']:+.2f}%) vs. last close"
             )
-            forecast_text = (
-                f"**Next session estimate: ${outlook['estimated_close']:,.2f}**\n\n"
-                f"{change_label}\n\n"
-                f"**Why:** {outlook['summary']}\n\n"
-                'Experimental estimate, not a reliable or validated forecast.'
+            st.subheader('News-based next-day estimate', icon=':material/auto_awesome:')
+            st.metric(
+                'Estimated closing price',
+                f"${outlook['estimated_close']:,.2f}",
+                forecast_delta,
+                border=True,
             )
-            if outlook['direction'] == 'up':
-                st.success(forecast_text, icon=':material/trending_up:')
-            elif outlook['direction'] == 'down':
-                st.error(forecast_text, icon=':material/trending_down:')
-            else:
-                st.info(forecast_text, icon=':material/trending_flat:')
-            cited_headlines = [
-                item['title']
+            st.write(f"**Why:** {outlook['summary']}")
+            st.caption('Experimental estimate, not a reliable or validated forecast.')
+
+            cited_ids = [str(item_id) for item_id in outlook.get('news_ids', [])]
+            cited_headlines = {
+                str(item.get('id')): item
                 for item in mobile_report.get('news', [])
-                if item.get('id') in outlook.get('news_ids', [])
-            ]
+                if item.get('id') is not None
+            }
+            st.markdown('**Headlines used**')
             if cited_headlines:
-                st.markdown('**Headlines used**')
-                for headline in cited_headlines:
-                    st.markdown(f'- {headline}')
+                for item_id in cited_ids:
+                    item = cited_headlines.get(item_id)
+                    if item:
+                        st.markdown(f"- **[{item_id}] {item['title']}**")
+                    else:
+                        st.caption(f'Headline [{item_id}] was cited but is no longer in the current news feed.')
+            elif cited_ids:
+                for item_id in cited_ids:
+                    st.caption(f'Headline [{item_id}] was cited but is no longer in the current news feed.')
+            else:
+                st.caption('The model did not return any headline references.')
         else:
             st.info(
                 'News estimate is unavailable. Enable Ollama and analyze this stock; matched recent headlines are required.',
