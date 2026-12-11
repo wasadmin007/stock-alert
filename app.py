@@ -46,6 +46,8 @@ except Exception:
     ollama_base_url = os.getenv('OLLAMA_BASE_URL')
     ollama_api_key = os.getenv('OLLAMA_API_KEY')
 ollama_base_url = ollama_base_url or 'http://127.0.0.1:11434'
+is_ollama_cloud = ollama_base_url.rstrip('/').casefold() == 'https://ollama.com'
+default_model = 'gemma4:31b' if is_ollama_cloud else 'qwen2.5:7b'
 with st.sidebar:
     stocks = st.text_input('Watchlist', 'NVDA, AMD, MSFT, GOOGL')
     enabled = st.checkbox(
@@ -53,7 +55,12 @@ with st.sidebar:
         value=False,
         help='Local runs use Ollama on this computer. Streamlit Cloud needs a remotely reachable Ollama server configured in app secrets.',
     )
-    model = st.text_input('Installed Ollama model', 'qwen2.5:7b', disabled=not enabled)
+    model = st.text_input(
+        'Ollama model name',
+        default_model,
+        disabled=not enabled,
+        help='For Ollama Cloud, use a direct API model name listed by Ollama (for example, gemma4:31b). Local Ollama can use a locally available model such as qwen2.5:7b.',
+    )
     run = st.button('Analyze watchlist', type='primary', icon=':material/refresh:', width='stretch')
     st.caption('For Streamlit Cloud, configure OLLAMA_BASE_URL in app secrets to point to a remote Ollama server. Otherwise, only historical context is shown.')
 
@@ -150,11 +157,13 @@ if symbols:
                             st.info(message, icon=':material/trending_flat:')
                     else:
                         st.info(
-                            'News-based estimate not available. If this app is on Streamlit Cloud, its local Ollama address points to the cloud server, not your computer. '
-                            'Configure OLLAMA_BASE_URL in Streamlit app secrets with a reachable remote Ollama server, then analyze again. '
-                            'Historical scenarios are still available in the analysis details below.',
+                            'News-based estimate was not produced. Check that the Ollama option is enabled and that this ticker has matched recent headlines. '
+                            'For Ollama Cloud, use a Cloud API model name and confirm your account has Cloud API access. '
+                            'Historical scenarios are still available below.',
                             icon=':material/info:',
                         )
+                        for warning in report.get('warnings', []):
+                            st.warning(warning)
                     day_scenario = metrics['horizons']['1']
                     st.markdown('**Next-day price scenarios from past daily moves**')
                     scenario_cols = st.columns(3)
