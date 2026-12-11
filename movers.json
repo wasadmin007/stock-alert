@@ -1,0 +1,123 @@
+{
+  "generated_utc": "2026-12-11T19:30:17.422492+00:00",
+  "universe_count": 50,
+  "listed_count": 5460,
+  "failed_batches": 0,
+  "movers": [
+    {
+      "symbol": "AAL",
+      "price": 12.970000267028809,
+      "dollar_change": 1.1500005722045898,
+      "percent_change": 9.729277511810393
+    },
+    {
+      "symbol": "AARD",
+      "price": 0.9957000017166138,
+      "dollar_change": 0.05460000038146973,
+      "percent_change": 5.801721422166442
+    },
+    {
+      "symbol": "AAON",
+      "price": 85.91999816894531,
+      "dollar_change": 3.2399978637695312,
+      "percent_change": 3.918720188450105
+    },
+    {
+      "symbol": "ACCL",
+      "price": 2.25,
+      "dollar_change": 0.059999942779541016,
+      "percent_change": 2.7397233430072485
+    },
+    {
+      "symbol": "ABEO",
+      "price": 2.4049999713897705,
+      "dollar_change": 0.059999942779541016,
+      "percent_change": 2.558632923134766
+    },
+    {
+      "symbol": "ABNB",
+      "price": 188.48500061035156,
+      "dollar_change": 4.4149932861328125,
+      "percent_change": 2.3985402892695578
+    },
+    {
+      "symbol": "AA",
+      "price": 35.810001373291016,
+      "dollar_change": 0.8350028991699219,
+      "percent_change": 2.3874279788396904
+    },
+    {
+      "symbol": "AB",
+      "price": 29.524999618530273,
+      "dollar_change": 0.6350002288818359,
+      "percent_change": 2.197993223597514
+    },
+    {
+      "symbol": "ABLV",
+      "price": 2.4999001026153564,
+      "dollar_change": 0.049900054931640625,
+      "percent_change": 2.036736896344849
+    },
+    {
+      "symbol": "ABG",
+      "price": 210.80999755859375,
+      "dollar_change": 3.80999755859375,
+      "percent_change": 1.8405785307216185
+    },
+    {
+      "symbol": "ACAD",
+      "price": 18.084999084472656,
+      "dollar_change": 0.2849998474121094,
+      "percent_change": 1.6011228068972303
+    },
+    {
+      "symbol": "ABT",
+      "price": 104.53500366210938,
+      "dollar_change": 1.3850021362304688,
+      "percent_change": 1.342706849968384
+    },
+    {
+      "symbol": "AAOI",
+      "price": 34.900001525878906,
+      "dollar_change": 0.4200019836425781,
+      "percent_change": 1.2181032169913346
+    },
+    {
+      "symbol": "AAMI",
+      "price": 86.11009979248047,
+      "dollar_change": 0.9500961303710938,
+      "percent_change": 1.1156600393546299
+    },
+    {
+      "symbol": "AAUC",
+      "price": 21.889999389648438,
+      "dollar_change": 0.18000030517578125,
+      "percent_change": 0.8291124494082563
+    },
+    {
+      "symbol": "ACEL",
+      "price": 13.550000190734863,
+      "dollar_change": 0.10000038146972656,
+      "percent_change": 0.7434972705415247
+    },
+    {
+      "symbol": "ACET",
+      "price": 2.109999895095825,
+      "dollar_change": 0.014999866485595703,
+      "percent_change": 0.7159840706802395
+    },
+    {
+      "symbol": "ACB",
+      "price": 3.765000104904175,
+      "dollar_change": 0.009999990463256836,
+      "percent_change": 0.266311322463055
+    },
+    {
+      "symbol": "AAP",
+      "price": 41.40999984741211,
+      "dollar_change": 0.060001373291015625,
+      "percent_change": 0.1451061076303727
+    }
+  ],
+  "warning": "Best-effort Yahoo Finance scan. Results may be delayed, incomplete, or rate-limited."
+}
