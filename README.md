@@ -87,7 +87,7 @@ AWS_PROFILE=upload
 0 10 * * * /Users/praveenjeendru/stockalert/stock-agent/run_movers_upload.sh >> /Users/praveenjeendru/stockalert/stock-agent/movers.log 2>&1
 ```
 
-Alternatively, `.github/workflows/daily-movers.yml` runs the scan in GitHub Actions at 10:00 AM America/New_York and uploads `movers.json` in a separate step. Add `AWSACCESSKEYID` and `AWSSECRETACCESSKEY` as secrets in the `prod` environment, and add `S3_BUCKET` and `AWS_REGION` as repository variables.
+Alternatively, `.github/workflows/daily-movers.yml` runs the scan in GitHub Actions at 10:00 AM America/New_York and uploads `movers.json` in a separate step. Add `AWSACCESSKEYID`, `AWSSECRETACCESSKEY`, and `BUCKETNAME` as secrets in the `prod` environment. The workflow uploads to `us-east-2`.
 
 The machine must be running and awake, have network access, and Ollama must be running for AI output. Cron is not a guaranteed scheduler on a sleeping laptop. The separate monitor.py command below provides automatic alerts. Holiday runs use the last completed session.
 

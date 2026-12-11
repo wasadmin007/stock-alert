@@ -19,8 +19,8 @@ jobs:
     timeout-minutes: 120
     environment: prod
     env:
-      S3_BUCKET: ${{ vars.S3_BUCKET }}
-      AWS_REGION: ${{ vars.AWS_REGION }}
+      S3_BUCKET: ${{ secrets.BUCKETNAME }}
+      AWS_REGION: us-east-2
 
     steps:
       - name: Check out repository
@@ -43,11 +43,10 @@ jobs:
         with:
           aws-access-key-id: ${{ secrets.AWSACCESSKEYID }}
           aws-secret-access-key: ${{ secrets.AWSSECRETACCESSKEY }}
-          aws-region: ${{ vars.AWS_REGION }}
+          aws-region: us-east-2
 
       - name: Upload movers JSON to S3
         run: |
-          test -n "$S3_BUCKET" || { echo 'Set the S3_BUCKET repository variable.'; exit 1; }
-          test -n "$AWS_REGION" || { echo 'Set the AWS_REGION repository variable.'; exit 1; }
+          test -n "$S3_BUCKET" || { echo 'Set the BUCKETNAME secret in the prod environment.'; exit 1; }
           chmod +x upload_movers_s3.sh
           ./upload_movers_s3.sh
