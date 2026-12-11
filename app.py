@@ -51,8 +51,12 @@ default_model = 'gemma4:31b' if is_ollama_cloud else 'qwen2.5:7b'
 user_agent = st.context.headers.get('User-Agent', '').casefold()
 mobile_default = any(token in user_agent for token in ('android', 'iphone', 'ipad', 'mobile'))
 view_mode = 'Mobile' if mobile_default else 'Desktop'
+mobile_results_active = st.session_state.get('mobile_results_active', False)
 with st.sidebar:
-    stocks = st.text_input('Watchlist', 'NVDA, AMD, MSFT, GOOGL')
+    if view_mode == 'Desktop':
+        stocks = st.text_input('Watchlist', 'NVDA, AMD, MSFT, GOOGL', key='desktop_watchlist')
+    else:
+        stocks = st.session_state.get('mobile_watchlist', 'NVDA, AMD, MSFT, GOOGL')
     enabled = st.checkbox(
         'Use local Ollama for news-based estimate',
         value=False,
@@ -64,8 +68,37 @@ with st.sidebar:
         disabled=not enabled,
         help='For Ollama Cloud, use a direct API model name listed by Ollama (for example, gemma4:31b). Local Ollama can use a locally available model such as qwen2.5:7b.',
     )
-    run = st.button('Analyze watchlist', type='primary', icon=':material/refresh:', width='stretch')
+    desktop_run = (
+        st.button('Analyze watchlist', type='primary', icon=':material/refresh:', width='stretch')
+        if view_mode == 'Desktop' else False
+    )
     st.caption('For Streamlit Cloud, configure OLLAMA_BASE_URL in app secrets to point to a remote Ollama server. Otherwise, only historical context is shown.')
+
+if view_mode == 'Mobile':
+    mobile_run = False
+    if mobile_results_active:
+        stocks = st.session_state.get('mobile_watchlist', 'NVDA, AMD, MSFT, GOOGL')
+        if st.button('Edit watchlist', icon=':material/edit:', width='stretch'):
+            st.session_state['mobile_results_active'] = False
+            st.rerun()
+    else:
+        st.subheader('Your watchlist')
+        with st.form('mobile_watchlist_form'):
+            stocks = st.text_input(
+                'Stock symbols',
+                st.session_state.get('mobile_watchlist', 'NVDA, AMD, MSFT, GOOGL'),
+                key='mobile_watchlist',
+                help='Enter ticker symbols separated by commas.',
+            )
+            mobile_run = st.form_submit_button(
+                'Analyze watchlist',
+                type='primary',
+                icon=':material/analytics:',
+                width='stretch',
+            )
+    run = mobile_run
+else:
+    run = desktop_run
 
 try:
     symbols = parse_symbols(stocks)
@@ -110,6 +143,8 @@ if run and symbols:
             except Exception as exc:
                 failures[symbol] = str(exc)
     st.session_state['reports_by_symbol'] = reports
+    if view_mode == 'Mobile':
+        st.session_state['mobile_results_active'] = True
     if reused_symbols:
         st.caption(f"Reused reports less than 30 minutes old: {', '.join(reused_symbols)}")
     if refreshed_symbols:
@@ -119,8 +154,8 @@ if symbols:
     if st.session_state.get('news_symbol') not in symbols:
         st.session_state['news_symbol'] = symbols[0]
 
-if symbols and view_mode == 'Mobile':
-    st.subheader('Mobile stock view', icon=':material/phone_iphone:')
+if symbols and view_mode == 'Mobile' and mobile_results_active:
+    st.subheader('Analysis results', icon=':material/phone_iphone:')
     mobile_symbol = st.selectbox('Choose a stock', symbols, key='mobile_stock')
     mobile_report = reports.get(mobile_symbol)
     if mobile_report:

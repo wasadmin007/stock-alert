@@ -130,6 +130,7 @@ def news_mentions_symbol(item, symbol, company_names=()):
         }
         if symbol.upper() in related_symbols:
             return True
+        return False
     title = str(content.get('title') or '')
     summary = str(content.get('summary') or '')
     text = f'{title} {summary}'

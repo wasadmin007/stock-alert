@@ -54,7 +54,7 @@ class AgentTests(unittest.TestCase):
                 'title':'Apple shares rise after product announcement',
                 'summary':'Apple investors respond to the announcement.',
                 'pubDate':'2026-12-09T12:00:00Z',
-                'relatedTickers':[{'symbol':'MSFT'}],
+                'relatedTickers':[{'symbol':'AAPL'}],
             }
         }
         unrelated={'title':'Microsoft shares rise','pubDate':'2026-12-09T12:00:00Z'}
@@ -65,6 +65,11 @@ class AgentTests(unittest.TestCase):
             company_names=['Apple Inc.'],
         )
         self.assertEqual([item['title'] for item in out],[apple_story['content']['title']])
+    def test_aapl_short_name_matches_without_related_ticker_metadata(self):
+        now=datetime(2026,12,10,tzinfo=timezone.utc)
+        article={'title':'Apple reports quarterly results','pubDate':'2026-12-09T12:00:00Z'}
+        out=normalize_news([article],now,symbol='AAPL',company_names=['Apple Inc.'])
+        self.assertEqual([item['title'] for item in out],[article['title']])
     def test_news_outlook_uses_estimated_close_and_valid_citations(self):
         content='{"estimated_close":101.25,"summary":"A company headline may help shares. [1]","reasons":["Company update may support demand. [1]"],"historical_context":"Past one-day moves had a middle close near 100.50.","risks":"The broader market may still pull the price lower.","news_ids":[1]}'
         outlook=parse_news_outlook(content,{'reference_price':100.0},[{'id':1}])
