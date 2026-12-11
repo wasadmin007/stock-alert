@@ -197,6 +197,15 @@ if symbols and view_mode == 'Mobile' and mobile_results_active:
                 st.error(forecast_text, icon=':material/trending_down:')
             else:
                 st.info(forecast_text, icon=':material/trending_flat:')
+            cited_headlines = [
+                item['title']
+                for item in mobile_report.get('news', [])
+                if item.get('id') in outlook.get('news_ids', [])
+            ]
+            if cited_headlines:
+                st.markdown('**Headlines used**')
+                for headline in cited_headlines:
+                    st.markdown(f'- {headline}')
         else:
             st.info(
                 'News estimate is unavailable. Enable Ollama and analyze this stock; matched recent headlines are required.',
