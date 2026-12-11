@@ -13,6 +13,7 @@ from agent import (
 )
 from monitor import evaluate
 from movers import load_latest_movers
+from visitors import record_daily_request
 
 st.set_page_config(page_title='Stock intelligence', page_icon=':material/monitoring:', layout='wide')
 
@@ -186,6 +187,7 @@ def render_sidebar_movers():
 
 st.subheader('Stock intelligence', icon=':material/monitoring:')
 st.caption('US equities · latest completed session · research context, not trading advice')
+request_count = record_daily_request()
 try:
     ollama_base_url = st.secrets.get('OLLAMA_BASE_URL', os.getenv('OLLAMA_BASE_URL'))
     ollama_api_key = st.secrets.get('OLLAMA_API_KEY', os.getenv('OLLAMA_API_KEY'))
@@ -692,3 +694,5 @@ if symbols and view_mode == 'Desktop':
                 key=f'download_{symbol}',
                 icon=':material/download:',
             )
+
+st.caption(f"Requests today: {request_count:,}")

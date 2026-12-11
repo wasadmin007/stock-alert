@@ -1,0 +1,56 @@
+name: Daily movers scan
+
+on:
+  schedule:
+    - cron: '0 10 * * *'
+      timezone: America/New_York
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-movers
+  cancel-in-progress: false
+
+jobs:
+  scan-and-upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    environment: prod
+    env:
+      S3_BUCKET: ${{ vars.S3_BUCKET }}
+      AWS_REGION: ${{ vars.AWS_REGION }}
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run movers scan
+        run: python movers.py
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v6.3.2
+        with:
+          aws-access-key-id: ${{ secrets.AWSACCESSKEYID }}
+          aws-secret-access-key: ${{ secrets.AWSSECRETACCESSKEY }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Upload movers JSON to S3
+        run: |
+          test -n "$S3_BUCKET" || { echo 'Set the S3_BUCKET repository variable.'; exit 1; }
+          test -n "$AWS_REGION" || { echo 'Set the AWS_REGION repository variable.'; exit 1; }
+          aws s3api put-object \
+            --bucket "$S3_BUCKET" \
+            --key movers.json \
+            --body movers.json \
+            --content-type application/json

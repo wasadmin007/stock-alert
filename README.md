@@ -62,6 +62,27 @@ CRON_TZ=America/New_York
 
 The S&P 500 is included because it is part of the broader U.S.-listed universe. The table is a market-movement screen, not a recommendation or an indication that the gain will continue.
 
+### Upload the daily scan to S3
+
+Configure the AWS CLI for the restricted `upload` IAM user, then set the bucket name and run the helper:
+
+```bash
+chmod +x run_movers_upload.sh
+S3_BUCKET=YOUR-BUCKET AWS_PROFILE=upload ./run_movers_upload.sh
+```
+
+To run it every day at 10:00 AM Eastern Time, open `crontab -e` and add the following. Replace `YOUR-BUCKET` with your real bucket name. Cron does not load your normal terminal profile, so the `PATH` is set explicitly for the AWS CLI.
+
+```cron
+CRON_TZ=America/New_York
+PATH=/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin
+S3_BUCKET=YOUR-BUCKET
+AWS_PROFILE=upload
+0 10 * * * /Users/praveenjeendru/stockalert/stock-agent/run_movers_upload.sh >> /Users/praveenjeendru/stockalert/stock-agent/movers.log 2>&1
+```
+
+Alternatively, `.github/workflows/daily-movers.yml` runs the scan in GitHub Actions at 10:00 AM America/New_York and uploads `movers.json` in a separate step. Add `AWSACCESSKEYID` and `AWSSECRETACCESSKEY` as secrets in the `prod` environment, and add `S3_BUCKET` and `AWS_REGION` as repository variables.
+
 The machine must be running and awake, have network access, and Ollama must be running for AI output. Cron is not a guaranteed scheduler on a sleeping laptop. The separate monitor.py command below provides automatic alerts. Holiday runs use the last completed session.
 
 ## What the numbers mean

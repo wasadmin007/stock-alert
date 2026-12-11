@@ -1,122 +1,308 @@
 {
-  "generated_utc": "2026-12-11T19:30:17.422492+00:00",
-  "universe_count": 50,
-  "listed_count": 5460,
+  "generated_utc": "2026-12-11T21:39:39.736748+00:00",
+  "universe_count": 5218,
+  "listed_count": 5218,
   "failed_batches": 0,
   "movers": [
     {
-      "symbol": "AAL",
-      "price": 12.970000267028809,
-      "dollar_change": 1.1500005722045898,
-      "percent_change": 9.729277511810393
+      "symbol": "HPAI",
+      "price": 4.400000095367432,
+      "dollar_change": 4.180200099945068,
+      "percent_change": 1901.8199212936647
     },
     {
-      "symbol": "AARD",
-      "price": 0.9957000017166138,
-      "dollar_change": 0.05460000038146973,
-      "percent_change": 5.801721422166442
+      "symbol": "CABO",
+      "price": 4.0,
+      "dollar_change": 2.5399999618530273,
+      "percent_change": 173.97259558135266
     },
     {
-      "symbol": "AAON",
-      "price": 85.91999816894531,
-      "dollar_change": 3.2399978637695312,
-      "percent_change": 3.918720188450105
+      "symbol": "GNLN",
+      "price": 1.159999966621399,
+      "dollar_change": 0.671599954366684,
+      "percent_change": 137.5102247164615
     },
     {
-      "symbol": "ACCL",
-      "price": 2.25,
-      "dollar_change": 0.059999942779541016,
-      "percent_change": 2.7397233430072485
+      "symbol": "ZSQR",
+      "price": 2.998800039291382,
+      "dollar_change": 1.3087999820709229,
+      "percent_change": 77.44378329924466
     },
     {
-      "symbol": "ABEO",
-      "price": 2.4049999713897705,
-      "dollar_change": 0.059999942779541016,
-      "percent_change": 2.558632923134766
+      "symbol": "PASW",
+      "price": 1.2699999809265137,
+      "dollar_change": 0.5198999643325806,
+      "percent_change": 69.3107522771898
     },
     {
-      "symbol": "ABNB",
-      "price": 188.48500061035156,
-      "dollar_change": 4.4149932861328125,
-      "percent_change": 2.3985402892695578
+      "symbol": "RMSG",
+      "price": 0.26969999074935913,
+      "dollar_change": 0.09569999575614929,
+      "percent_change": 54.9999991436114
     },
     {
-      "symbol": "AA",
-      "price": 35.810001373291016,
-      "dollar_change": 0.8350028991699219,
-      "percent_change": 2.3874279788396904
+      "symbol": "SFIX",
+      "price": 3.444999933242798,
+      "dollar_change": 1.2200000286102295,
+      "percent_change": 54.83146431018376
     },
     {
-      "symbol": "AB",
-      "price": 29.524999618530273,
-      "dollar_change": 0.6350002288818359,
-      "percent_change": 2.197993223597514
+      "symbol": "TANH",
+      "price": 45.5,
+      "dollar_change": 16.049999237060547,
+      "percent_change": 54.49914710106979
     },
     {
-      "symbol": "ABLV",
-      "price": 2.4999001026153564,
-      "dollar_change": 0.049900054931640625,
-      "percent_change": 2.036736896344849
+      "symbol": "GVH",
+      "price": 1.0449999570846558,
+      "dollar_change": 0.3450999855995178,
+      "percent_change": 49.3070438147383
     },
     {
-      "symbol": "ABG",
-      "price": 210.80999755859375,
-      "dollar_change": 3.80999755859375,
-      "percent_change": 1.8405785307216185
+      "symbol": "PMEC",
+      "price": 0.4880000054836273,
+      "dollar_change": 0.1574999988079071,
+      "percent_change": 47.65506675539733
     },
     {
-      "symbol": "ACAD",
-      "price": 18.084999084472656,
-      "dollar_change": 0.2849998474121094,
-      "percent_change": 1.6011228068972303
+      "symbol": "AIIO",
+      "price": 10.550000190734863,
+      "dollar_change": 3.310000419616699,
+      "percent_change": 45.71823928532382
     },
     {
-      "symbol": "ABT",
-      "price": 104.53500366210938,
-      "dollar_change": 1.3850021362304688,
-      "percent_change": 1.342706849968384
+      "symbol": "PSIG",
+      "price": 0.39250001311302185,
+      "dollar_change": 0.10850000381469727,
+      "percent_change": 38.204225444487456
     },
     {
-      "symbol": "AAOI",
-      "price": 34.900001525878906,
-      "dollar_change": 0.4200019836425781,
-      "percent_change": 1.2181032169913346
+      "symbol": "ELPW",
+      "price": 1.0399999618530273,
+      "dollar_change": 0.2613999843597412,
+      "percent_change": 33.573078848694834
     },
     {
-      "symbol": "AAMI",
-      "price": 86.11009979248047,
-      "dollar_change": 0.9500961303710938,
-      "percent_change": 1.1156600393546299
+      "symbol": "VEEA",
+      "price": 3.259999990463257,
+      "dollar_change": 0.809999942779541,
+      "percent_change": 33.061221510804984
     },
     {
-      "symbol": "AAUC",
-      "price": 21.889999389648438,
-      "dollar_change": 0.18000030517578125,
-      "percent_change": 0.8291124494082563
+      "symbol": "LZMH",
+      "price": 1.0199999809265137,
+      "dollar_change": 0.23872095346450806,
+      "percent_change": 30.55514676235403
     },
     {
-      "symbol": "ACEL",
-      "price": 13.550000190734863,
-      "dollar_change": 0.10000038146972656,
-      "percent_change": 0.7434972705415247
+      "symbol": "PED",
+      "price": 12.239999771118164,
+      "dollar_change": 2.859999656677246,
+      "percent_change": 30.490401085114616
     },
     {
-      "symbol": "ACET",
-      "price": 2.109999895095825,
-      "dollar_change": 0.014999866485595703,
-      "percent_change": 0.7159840706802395
+      "symbol": "BRNX",
+      "price": 0.7045000195503235,
+      "dollar_change": 0.16130000352859497,
+      "percent_change": 29.69440330836493
     },
     {
-      "symbol": "ACB",
-      "price": 3.765000104904175,
-      "dollar_change": 0.009999990463256836,
-      "percent_change": 0.266311322463055
+      "symbol": "PLYX",
+      "price": 2.049999952316284,
+      "dollar_change": 0.4599999189376831,
+      "percent_change": 28.930811904464328
     },
     {
-      "symbol": "AAP",
-      "price": 41.40999984741211,
-      "dollar_change": 0.060001373291015625,
-      "percent_change": 0.1451061076303727
+      "symbol": "AUC",
+      "price": 5.630000114440918,
+      "dollar_change": 1.255000114440918,
+      "percent_change": 28.685716901506698
+    },
+    {
+      "symbol": "DFSC",
+      "price": 4.675000190734863,
+      "dollar_change": 1.0350000858306885,
+      "percent_change": 28.43406747258694
+    },
+    {
+      "symbol": "RPGL",
+      "price": 21.729999542236328,
+      "dollar_change": 4.729999542236328,
+      "percent_change": 27.823526719037222
+    },
+    {
+      "symbol": "ALMS",
+      "price": 4.199999809265137,
+      "dollar_change": 0.8999998569488525,
+      "percent_change": 27.272723331924254
+    },
+    {
+      "symbol": "MEI",
+      "price": 5.454999923706055,
+      "dollar_change": 1.1449999809265137,
+      "percent_change": 26.566125200180334
+    },
+    {
+      "symbol": "AXG",
+      "price": 1.059999942779541,
+      "dollar_change": 0.21239995956420898,
+      "percent_change": 25.058985815275665
+    },
+    {
+      "symbol": "NXAT",
+      "price": 0.3358500003814697,
+      "dollar_change": 0.06685000658035278,
+      "percent_change": 24.851304134147238
+    },
+    {
+      "symbol": "OLOX",
+      "price": 0.2849999964237213,
+      "dollar_change": 0.05499999225139618,
+      "percent_change": 23.913039675507136
+    },
+    {
+      "symbol": "LANV",
+      "price": 0.8700000047683716,
+      "dollar_change": 0.1615999937057495,
+      "percent_change": 22.811969393301464
+    },
+    {
+      "symbol": "SMID",
+      "price": 27.600000381469727,
+      "dollar_change": 4.979999542236328,
+      "percent_change": 22.015912278830413
+    },
+    {
+      "symbol": "PETZ",
+      "price": 1.0149999856948853,
+      "dollar_change": 0.18000000715255737,
+      "percent_change": 21.55688763810343
+    },
+    {
+      "symbol": "ARL",
+      "price": 24.0,
+      "dollar_change": 4.134000778198242,
+      "percent_change": 20.809427867395772
+    },
+    {
+      "symbol": "FFTT",
+      "price": 5.239999771118164,
+      "dollar_change": 0.8899998664855957,
+      "percent_change": 20.459767494196562
+    },
+    {
+      "symbol": "FISN",
+      "price": 4.099999904632568,
+      "dollar_change": 0.6949999332427979,
+      "percent_change": 20.41115826967627
+    },
+    {
+      "symbol": "CTOR",
+      "price": 0.6198999881744385,
+      "dollar_change": 0.0999000072479248,
+      "percent_change": 19.21154056004526
+    },
+    {
+      "symbol": "TELO",
+      "price": 0.2849000096321106,
+      "dollar_change": 0.0455000102519989,
+      "percent_change": 19.005852284801154
+    },
+    {
+      "symbol": "AURE",
+      "price": 0.9047989845275879,
+      "dollar_change": 0.1426990032196045,
+      "percent_change": 18.724446492531314
+    },
+    {
+      "symbol": "KPRX",
+      "price": 0.9100000262260437,
+      "dollar_change": 0.14230000972747803,
+      "percent_change": 18.535887282704504
+    },
+    {
+      "symbol": "WHG",
+      "price": 15.680000305175781,
+      "dollar_change": 2.445000648498535,
+      "percent_change": 18.47374924006891
+    },
+    {
+      "symbol": "CITR",
+      "price": 1.8700000047683716,
+      "dollar_change": 0.28999996185302734,
+      "percent_change": 18.35442746684567
+    },
+    {
+      "symbol": "SCLX",
+      "price": 1.4550000429153442,
+      "dollar_change": 0.2250000238418579,
+      "percent_change": 18.292684581528878
+    },
+    {
+      "symbol": "HIND",
+      "price": 1.4500000476837158,
+      "dollar_change": 0.2200000286102295,
+      "percent_change": 17.88618091046433
+    },
+    {
+      "symbol": "WETO",
+      "price": 0.9211999773979187,
+      "dollar_change": 0.1395999789237976,
+      "percent_change": 17.860795700656563
+    },
+    {
+      "symbol": "CSAI",
+      "price": 0.4399999976158142,
+      "dollar_change": 0.06659999489784241,
+      "percent_change": 17.836099200070237
+    },
+    {
+      "symbol": "RZAI",
+      "price": 0.8356500267982483,
+      "dollar_change": 0.1256500482559204,
+      "percent_change": 17.697190430045843
+    },
+    {
+      "symbol": "MTNB",
+      "price": 1.0499999523162842,
+      "dollar_change": 0.15689992904663086,
+      "percent_change": 17.568013095802833
+    },
+    {
+      "symbol": "ARTV",
+      "price": 4.625,
+      "dollar_change": 0.690000057220459,
+      "percent_change": 17.53494452996276
+    },
+    {
+      "symbol": "RYDE",
+      "price": 23.5,
+      "dollar_change": 3.5,
+      "percent_change": 17.5
+    },
+    {
+      "symbol": "MATH",
+      "price": 1.0449999570846558,
+      "dollar_change": 0.1549999713897705,
+      "percent_change": 17.415727402371946
+    },
+    {
+      "symbol": "IZM",
+      "price": 1.090000033378601,
+      "dollar_change": 0.1600000262260437,
+      "percent_change": 17.20430376295656
+    },
+    {
+      "symbol": "TRLN",
+      "price": 31.010000228881836,
+      "dollar_change": 4.489999771118164,
+      "percent_change": 16.930617245912327
+    },
+    {
+      "symbol": "SUJA",
+      "price": 6.489999771118164,
+      "dollar_change": 0.934999942779541,
+      "percent_change": 16.831682658380544
     }
   ],
   "warning": "Best-effort Yahoo Finance scan. Results may be delayed, incomplete, or rate-limited."
