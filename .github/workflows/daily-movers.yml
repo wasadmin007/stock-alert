@@ -50,4 +50,4 @@ jobs:
         run: |
           test -n "$S3_BUCKET" || { echo 'Set the BUCKETNAME secret in the prod environment.'; exit 1; }
           chmod +x upload_movers_s3.sh
-          ./upload_movers_s3.sh
+          bash ./upload_movers_s3.sh

@@ -153,6 +153,31 @@ def render_next_hour_scenario(metrics):
     )
 
 
+def render_historical_scenario_card(metrics, horizon_key, label):
+    """Render the detailed historical-range card used on mobile and desktop."""
+    horizon = metrics['horizons'][horizon_key]
+    st.markdown(f'**{label}**')
+    st.metric(
+        'Lower-side example',
+        f"${horizon['low']:,.2f}",
+        f"${horizon['low'] - metrics['reference_price']:+,.2f} vs. last close",
+    )
+    st.metric(
+        'Middle historical result',
+        f"${horizon['median']:,.2f}",
+        f"{horizon['median_return_pct']:+.2f}% vs. last close",
+    )
+    st.metric(
+        'Upper-side example',
+        f"${horizon['high']:,.2f}",
+        f"${horizon['high'] - metrics['reference_price']:+,.2f} vs. last close",
+    )
+    st.caption(
+        f"Based on {horizon['observations']} historical {horizon['sessions']}-session windows. "
+        'These are examples from past movements, not limits or guaranteed predictions.'
+    )
+
+
 @st.cache_data(ttl='10m', show_spinner=False)
 def load_sidebar_movers():
     """Read the public daily movers file without fetching S3 on every rerun."""
@@ -417,28 +442,8 @@ if symbols and view_mode == 'Mobile' and mobile_results_active:
         st.subheader('Historical price scenarios')
         horizon_labels = {'1': 'Next trading day', '5': 'Next trading week', '21': 'About one trading month'}
         for horizon_key in ('1', '5', '21'):
-            horizon = metrics['horizons'][horizon_key]
             with st.container(border=True):
-                st.markdown(f"**{horizon_labels[horizon_key]}**")
-                st.metric(
-                    'Lower-side example',
-                    f"${horizon['low']:,.2f}",
-                    f"${horizon['low'] - metrics['reference_price']:+,.2f} vs. last close",
-                )
-                st.metric(
-                    'Middle historical result',
-                    f"${horizon['median']:,.2f}",
-                    f"{horizon['median_return_pct']:+.2f}% vs. last close",
-                )
-                st.metric(
-                    'Upper-side example',
-                    f"${horizon['high']:,.2f}",
-                    f"${horizon['high'] - metrics['reference_price']:+,.2f} vs. last close",
-                )
-                st.caption(
-                    f"Based on {horizon['observations']} historical {horizon['sessions']}-session windows. "
-                    'These are examples from past movements, not limits or guaranteed predictions.'
-                )
+                render_historical_scenario_card(metrics, horizon_key, horizon_labels[horizon_key])
 
         render_research_context(mobile_report, mobile_symbol)
 
@@ -593,23 +598,8 @@ if symbols and view_mode == 'Desktop':
                     }
                     scenario_cols = st.columns(3)
                     for column, horizon_key in zip(scenario_cols, ('1', '5', '21')):
-                        horizon = metrics['horizons'][horizon_key]
-                        column.metric(
-                            scenario_labels[horizon_key],
-                            f"${horizon['median']:,.2f}",
-                            f"{horizon['median_return_pct']:+.2f}% vs. last close",
-                            help=(
-                                f"Median of {horizon['observations']} historical "
-                                f"{horizon['sessions']}-session returns. This is not a forecast."
-                            ),
-                        )
-                        column.caption(
-                            f"Middle 80% of past outcomes: ${horizon['low']:,.2f}–${horizon['high']:,.2f}."
-                        )
-                    st.caption(
-                        'These examples come from historical price movements, not a prediction or guaranteed range. '
-                        'Actual moves can fall outside them, especially after major news.'
-                    )
+                        with column.container(border=True):
+                            render_historical_scenario_card(metrics, horizon_key, scenario_labels[horizon_key])
                     render_research_context(report, symbol)
                 else:
                     st.caption('No saved metrics yet. Analyze the watchlist to load this stock.')
