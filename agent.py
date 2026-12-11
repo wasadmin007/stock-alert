@@ -101,6 +101,25 @@ COMPANY_NAMES = {
 }
 
 
+def company_name_variants(company_names):
+    variants = set()
+    legal_suffix = re.compile(
+        r'\s+(?:incorporated|inc\.?|corporation|corp\.?|company|co\.?|limited|ltd\.?|plc)\s*$',
+        re.IGNORECASE,
+    )
+    for company_name in company_names:
+        if not isinstance(company_name, str):
+            continue
+        name = company_name.strip().rstrip(' ,.')
+        if not name:
+            continue
+        variants.add(name)
+        short_name = legal_suffix.sub('', name).strip().rstrip(' ,.')
+        if short_name and short_name.casefold() != name.casefold():
+            variants.add(short_name)
+    return tuple(variants)
+
+
 def news_mentions_symbol(item, symbol, company_names=()):
     content = item.get('content') or item
     related = content.get('relatedTickers') or item.get('relatedTickers')
@@ -109,11 +128,17 @@ def news_mentions_symbol(item, symbol, company_names=()):
             str(entry.get('symbol') if isinstance(entry, dict) else entry).upper()
             for entry in related
         }
-        return symbol.upper() in related_symbols
+        if symbol.upper() in related_symbols:
+            return True
     title = str(content.get('title') or '')
     summary = str(content.get('summary') or '')
     text = f'{title} {summary}'
-    names = (symbol, *COMPANY_NAMES.get(symbol.upper(), ()), *company_names)
+    names = (
+        symbol,
+        *COMPANY_NAMES.get(symbol.upper(), ()),
+        *company_names,
+        *company_name_variants(company_names),
+    )
     return any(
         re.search(rf'(?<![A-Z0-9]){re.escape(name)}(?![A-Z0-9])', text, re.IGNORECASE)
         for name in names

@@ -47,6 +47,24 @@ class AgentTests(unittest.TestCase):
         article={'title':'Acme Robotics wins a major contract','pubDate':'2026-12-09T12:00:00Z'}
         out=normalize_news([article],now,symbol='ACME',company_names=['Acme Robotics, Inc.'])
         self.assertEqual(len(out),1)
+    def test_aapl_matches_short_company_name_with_related_ticker_list(self):
+        now=datetime(2026,12,10,tzinfo=timezone.utc)
+        apple_story={
+            'content':{
+                'title':'Apple shares rise after product announcement',
+                'summary':'Apple investors respond to the announcement.',
+                'pubDate':'2026-12-09T12:00:00Z',
+                'relatedTickers':[{'symbol':'MSFT'}],
+            }
+        }
+        unrelated={'title':'Microsoft shares rise','pubDate':'2026-12-09T12:00:00Z'}
+        out=normalize_news(
+            [apple_story, unrelated],
+            now,
+            symbol='AAPL',
+            company_names=['Apple Inc.'],
+        )
+        self.assertEqual([item['title'] for item in out],[apple_story['content']['title']])
     def test_news_outlook_uses_estimated_close_and_valid_citations(self):
         content='{"estimated_close":101.25,"summary":"A company headline may help shares. [1]","reasons":["Company update may support demand. [1]"],"historical_context":"Past one-day moves had a middle close near 100.50.","risks":"The broader market may still pull the price lower.","news_ids":[1]}'
         outlook=parse_news_outlook(content,{'reference_price':100.0},[{'id':1}])
