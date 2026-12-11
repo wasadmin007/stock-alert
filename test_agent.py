@@ -2,7 +2,7 @@ import unittest
 from datetime import datetime, timedelta, timezone
 import pandas as pd
 import numpy as np
-from agent import normalize_news, parse_news_outlook, parse_symbols, report_can_be_reused, report_is_fresh, statistics
+from agent import ensure_adjusted_close, market_data_symbol, normalize_news, parse_news_outlook, parse_symbols, report_is_fresh, statistics
 
 class AgentTests(unittest.TestCase):
     def test_historical_scenarios(self):
@@ -89,15 +89,23 @@ class AgentTests(unittest.TestCase):
         self.assertFalse(report_is_fresh(expired,now))
         self.assertFalse(report_is_fresh(future,now))
         self.assertFalse(report_is_fresh({'generated_utc':'not-a-timestamp'},now))
-    def test_fresh_report_without_estimate_is_retried_only_on_ai_request(self):
+    def test_report_reuse_depends_only_on_30_minute_age(self):
         now=datetime(2026,12,10,12,30,tzinfo=timezone.utc)
         report={'generated_utc':now.isoformat(),'news_outlook':None}
-        self.assertTrue(report_can_be_reused(report,ai_requested=False,now=now))
-        self.assertFalse(report_can_be_reused(report,ai_requested=True,now=now))
-        report['news_outlook']={'estimated_close':100}
-        self.assertTrue(report_can_be_reused(report,ai_requested=True,now=now))
+        self.assertTrue(report_is_fresh(report,now))
+        expired={'generated_utc':(now-timedelta(minutes=30)).isoformat(),'news_outlook':None}
+        self.assertFalse(report_is_fresh(expired,now))
     def test_tickers(self):
         self.assertEqual(parse_symbols('nvda, AMD NVDA'),['NVDA','AMD'])
         with self.assertRaises(ValueError): parse_symbols('../NVDA')
+    def test_bitcoin_alias_resolves_to_yahoo_usd_pair(self):
+        self.assertEqual(market_data_symbol('BTC'), 'BTC-USD')
+        self.assertEqual(market_data_symbol(' btc '), 'BTC-USD')
+        self.assertEqual(market_data_symbol('BTC-USD'), 'BTC-USD')
+        self.assertEqual(market_data_symbol('AAPL'), 'AAPL')
+    def test_crypto_history_without_adjusted_close_uses_close(self):
+        history = pd.DataFrame({'Close': [42000.0, 43000.0], 'Volume': [1.0, 2.0]})
+        prepared = ensure_adjusted_close(history)
+        self.assertEqual(prepared['Adj Close'].tolist(), [42000.0, 43000.0])
 
 if __name__=='__main__': unittest.main()

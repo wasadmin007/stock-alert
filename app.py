@@ -1,7 +1,15 @@
 import json
 import os
 import streamlit as st
-from agent import REPORTS, analyze, news_mentions_symbol, parse_symbols, report_can_be_reused, save_report
+from agent import (
+    REPORTS,
+    analyze,
+    market_data_symbol,
+    news_mentions_symbol,
+    parse_symbols,
+    report_is_fresh,
+    save_report,
+)
 from monitor import evaluate
 
 st.set_page_config(page_title='Stock intelligence', page_icon=':material/monitoring:', layout='wide')
@@ -24,7 +32,11 @@ def load_latest_reports():
                 related_news = [
                     item for item in old_news
                     if isinstance(item, dict)
-                    and news_mentions_symbol(item, symbol, report.get('company_names', ()))
+                    and news_mentions_symbol(
+                        item,
+                        report.get('data_symbol', market_data_symbol(symbol)),
+                        report.get('company_names', ()),
+                    )
                 ]
                 if len(related_news) != len(old_news):
                     report['ai'] = None
@@ -128,7 +140,11 @@ for symbol, report in reports.items():
         related_news = [
             item for item in old_news
             if isinstance(item, dict)
-            and news_mentions_symbol(item, symbol, report.get('company_names', ()))
+            and news_mentions_symbol(
+                item,
+                report.get('data_symbol', market_data_symbol(symbol)),
+                report.get('company_names', ()),
+            )
         ]
         if len(related_news) != len(old_news):
             report['ai'] = None
@@ -140,7 +156,16 @@ if run and symbols:
     refreshed_symbols = []
     for symbol in symbols:
         existing_report = reports.get(symbol)
-        if existing_report and report_can_be_reused(existing_report, ai_requested=enabled):
+        expected_data_symbol = market_data_symbol(symbol)
+        stored_data_symbol = (
+            existing_report.get('data_symbol', existing_report.get('symbol'))
+            if existing_report else None
+        )
+        if (
+            existing_report
+            and stored_data_symbol == expected_data_symbol
+            and report_is_fresh(existing_report)
+        ):
             reused_symbols.append(symbol)
             continue
         with st.spinner(f'Analyzing {symbol}…'):
@@ -306,7 +331,20 @@ if symbols and view_mode == 'Desktop':
     overview, news_panel = st.columns([2.15, 1], gap='large')
     with overview:
         st.subheader('Watchlist overview', icon=':material/leaderboard:')
-        st.caption(f'{len(symbols)} stocks · figures use the latest saved completed-session report')
+        stock_label = 'stock' if len(symbols) == 1 else 'stocks'
+        available_reports = sum(symbol in reports for symbol in symbols)
+        if available_reports == 0:
+            st.info(
+                f'{len(symbols)} {stock_label} selected. No report is loaded yet. '
+                'Select Analyze watchlist in the sidebar to fetch prices and news.',
+                icon=':material/query_stats:',
+            )
+        else:
+            report_label = 'report' if available_reports == 1 else 'reports'
+            st.caption(
+                f'{available_reports} saved {report_label} for {len(symbols)} {stock_label}. '
+                'Select Analyze watchlist to fetch missing data or refresh reports older than 30 minutes.'
+            )
         st.caption('Estimated closes are simple references from past price changes, not dependable predictions.')
         for symbol in symbols:
             report = reports.get(symbol)

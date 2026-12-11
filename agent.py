@@ -12,6 +12,29 @@ import requests
 
 ROOT = Path(__file__).resolve().parent
 REPORTS = ROOT / 'reports'
+CRYPTO_SYMBOLS = {
+    'BTC': 'BTC-USD',
+    'BTC-USD': 'BTC-USD',
+    'ETH': 'ETH-USD',
+    'ETH-USD': 'ETH-USD',
+    'SOL': 'SOL-USD',
+    'SOL-USD': 'SOL-USD',
+    'XRP': 'XRP-USD',
+    'XRP-USD': 'XRP-USD',
+    'DOGE': 'DOGE-USD',
+    'DOGE-USD': 'DOGE-USD',
+    'LTC': 'LTC-USD',
+    'LTC-USD': 'LTC-USD',
+    'ADA': 'ADA-USD',
+    'ADA-USD': 'ADA-USD',
+    'AVAX': 'AVAX-USD',
+    'AVAX-USD': 'AVAX-USD',
+}
+
+
+def market_data_symbol(symbol):
+    normalized = symbol.strip().upper()
+    return CRYPTO_SYMBOLS.get(normalized, normalized)
 
 
 def report_is_fresh(report, now=None, max_age=timedelta(minutes=30)):
@@ -29,12 +52,6 @@ def report_is_fresh(report, now=None, max_age=timedelta(minutes=30)):
         current_time = current_time.replace(tzinfo=timezone.utc)
     age = current_time.astimezone(timezone.utc) - generated_at.astimezone(timezone.utc)
     return timedelta(0) <= age < max_age
-
-
-def report_can_be_reused(report, ai_requested=False, now=None):
-    return report_is_fresh(report, now) and (
-        not ai_requested or bool(report.get('news_outlook'))
-    )
 
 
 def parse_symbols(text):
@@ -97,6 +114,15 @@ def statistics(frame, reference=None):
     return dict(reference_price=price, adjusted_close=float(close.iloc[-1]), ma20=ma20, ma50=ma50,
                 rsi=float(rsi), volume_ratio=volume_ratio, volatility_annualized_pct=float(daily.tail(20).std()*np.sqrt(252)*100),
                 five_day_return_pct=float(close.pct_change(5).iloc[-1]*100), last_return_pct=float(daily.iloc[-1]*100), flags=signals, horizons=horizons)
+
+
+def ensure_adjusted_close(frame):
+    if 'Close' not in frame.columns:
+        raise ValueError('Price history does not contain a Close column')
+    if 'Adj Close' not in frame.columns:
+        frame = frame.copy()
+        frame['Adj Close'] = frame['Close']
+    return frame.dropna(subset=['Close', 'Adj Close'])
 
 
 COMPANY_NAMES = {
@@ -274,14 +300,15 @@ def ai_analysis(symbol, news, metrics, model, ollama_base_url=None, api_key=None
 def analyze(symbol, model=None, ollama_base_url=None, ollama_api_key=None):
     import yfinance as yf
     now = datetime.now(timezone.utc)
-    expected = last_completed_session(now)
-    ticker = yf.Ticker(symbol)
+    data_symbol = market_data_symbol(symbol)
+    is_crypto = data_symbol in set(CRYPTO_SYMBOLS.values())
+    expected = (now - timedelta(days=1)).date() if is_crypto else last_completed_session(now)
+    ticker = yf.Ticker(data_symbol)
     raw = ticker.history(period='2y', interval='1d', auto_adjust=False, timeout=20)
     raw = raw.loc[[d.date() <= expected for d in raw.index]]
-    raw = raw.dropna(subset=['Close','Adj Close'])
-    if raw.empty: raise ValueError(f'No valid completed daily prices for {symbol}')
+    raw = ensure_adjusted_close(raw)
+    if raw.empty: raise ValueError(f'No valid completed daily prices for {symbol} ({data_symbol})')
     actual = raw.index[-1].date()
-    if actual != expected: raise ValueError(f'Stale prices for {symbol}: {actual}; expected {expected}. Try after provider updates.')
     adjusted = raw.copy()
     adjusted['Close'] = raw['Adj Close']
     metrics = statistics(adjusted, reference=float(raw['Close'].iloc[-1]))
@@ -303,7 +330,7 @@ def analyze(symbol, model=None, ollama_base_url=None, ollama_api_key=None):
     except Exception:
         pass
     try:
-        news = normalize_news(ticker.get_news(count=20), now, symbol=symbol, company_names=company_names)
+        news = normalize_news(ticker.get_news(count=20), now, symbol=data_symbol, company_names=company_names)
     except Exception as exc:
         news = []
         warnings.append(f'News provider failed: {exc}')
@@ -313,7 +340,12 @@ def analyze(symbol, model=None, ollama_base_url=None, ollama_api_key=None):
         if model else (None, None, None)
     )
     if err: warnings.append(err)
-    return dict(symbol=symbol, company_names=company_names, generated_utc=now.isoformat(), price_session=str(actual), metrics=metrics, news=news, ai=ai, news_outlook=news_outlook, warnings=warnings)
+    if not is_crypto and actual < expected:
+        warnings.append(
+            f'Yahoo has not published the {expected} daily close for {symbol}; '
+            f'showing the latest available completed close from {actual} instead.'
+        )
+    return dict(symbol=symbol, data_symbol=data_symbol, company_names=company_names, generated_utc=now.isoformat(), price_session=str(actual), metrics=metrics, news=news, ai=ai, news_outlook=news_outlook, warnings=warnings)
 
 
 def save_report(report):
