@@ -31,6 +31,12 @@ def report_is_fresh(report, now=None, max_age=timedelta(minutes=30)):
     return timedelta(0) <= age < max_age
 
 
+def report_can_be_reused(report, ai_requested=False, now=None):
+    return report_is_fresh(report, now) and (
+        not ai_requested or bool(report.get('news_outlook'))
+    )
+
+
 def parse_symbols(text):
     result = list(dict.fromkeys(re.split(r'[\s,]+', text.strip().upper())))
     if not result or not all(re.fullmatch(r'[A-Z][A-Z0-9.-]{0,11}', s) for s in result):

@@ -1,7 +1,7 @@
 import json
 import os
 import streamlit as st
-from agent import REPORTS, analyze, news_mentions_symbol, parse_symbols, report_is_fresh, save_report
+from agent import REPORTS, analyze, news_mentions_symbol, parse_symbols, report_can_be_reused, save_report
 from monitor import evaluate
 
 st.set_page_config(page_title='Stock intelligence', page_icon=':material/monitoring:', layout='wide')
@@ -140,7 +140,7 @@ if run and symbols:
     refreshed_symbols = []
     for symbol in symbols:
         existing_report = reports.get(symbol)
-        if existing_report and report_is_fresh(existing_report):
+        if existing_report and report_can_be_reused(existing_report, ai_requested=enabled):
             reused_symbols.append(symbol)
             continue
         with st.spinner(f'Analyzing {symbol}…'):
@@ -221,10 +221,16 @@ if symbols and view_mode == 'Mobile' and mobile_results_active:
             else:
                 st.caption('The model did not return any headline references.')
         else:
-            st.info(
-                'News estimate is unavailable. Enable Ollama and analyze this stock; matched recent headlines are required.',
-                icon=':material/info:',
-            )
+            if not mobile_report.get('news'):
+                st.info(
+                    f'No recent headlines matched {mobile_symbol}, so there is no news-based estimate to show.',
+                    icon=':material/info:',
+                )
+            else:
+                st.info(
+                    'A news-based estimate was not produced. Check the warnings below, then press Analyze watchlist to retry Ollama.',
+                    icon=':material/info:',
+                )
             for warning in mobile_report.get('warnings', []):
                 st.warning(warning)
 
