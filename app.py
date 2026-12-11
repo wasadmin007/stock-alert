@@ -58,12 +58,14 @@ with st.sidebar:
         enabled = st.checkbox(
             'Use local Ollama for news-based estimate',
             value=False,
+            key='desktop_ai_enabled',
             help='Local runs use Ollama on this computer. Streamlit Cloud needs a remotely reachable Ollama server configured in app secrets.',
         )
         model = st.text_input(
             'Ollama model name',
             default_model,
             disabled=not enabled,
+            key='desktop_ollama_model',
             help='For Ollama Cloud, use a direct API model name listed by Ollama (for example, gemma4:31b). Local Ollama can use a locally available model such as qwen2.5:7b.',
         )
         desktop_run = st.button('Analyze watchlist', type='primary', icon=':material/refresh:', width='stretch')
@@ -174,7 +176,11 @@ if symbols and view_mode == 'Mobile' and mobile_results_active:
     if mobile_report:
         metrics = mobile_report['metrics']
         st.caption(f"Last completed close · {mobile_report.get('price_session', 'date unavailable')}")
-        st.metric('Last close', f"${metrics['reference_price']:,.2f}")
+        st.metric(
+            'Latest available price',
+            f"${metrics.get('latest_price', metrics['reference_price']):,.2f}",
+            f"vs. completed close ${metrics['reference_price']:,.2f}",
+        )
         quick_metrics = st.columns(2)
         quick_metrics[0].metric('5-day change', f"{metrics['five_day_return_pct']:+.2f}%")
         quick_metrics[1].metric('RSI momentum', f"{metrics['rsi']:.1f} / 100")
@@ -304,7 +310,11 @@ if symbols and view_mode == 'Desktop':
                     metrics = report['metrics']
                     st.caption(f"Completed close · {report.get('price_session', 'date unavailable')}")
                     metric_cols = st.columns(4)
-                    metric_cols[0].metric('Last close', f"${metrics['reference_price']:,.2f}")
+                    metric_cols[0].metric(
+                        'Latest available price',
+                        f"${metrics.get('latest_price', metrics['reference_price']):,.2f}",
+                        f"vs. close ${metrics['reference_price']:,.2f}",
+                    )
                     metric_cols[1].metric('Change over 5 days', f"{metrics['five_day_return_pct']:+.2f}%")
                     metric_cols[2].metric(
                         'Momentum (RSI)',
@@ -341,6 +351,22 @@ if symbols and view_mode == 'Desktop':
                             st.error(message, icon=':material/trending_down:')
                         else:
                             st.info(message, icon=':material/trending_flat:')
+                        cited_ids = [str(item_id) for item_id in outlook.get('news_ids', [])]
+                        cited_headlines = {
+                            str(item.get('id')): item
+                            for item in report.get('news', [])
+                            if item.get('id') is not None
+                        }
+                        st.markdown('**Headlines used**')
+                        if cited_ids:
+                            for item_id in cited_ids:
+                                item = cited_headlines.get(item_id)
+                                if item:
+                                    st.markdown(f"- **[{item_id}] {item['title']}**")
+                                else:
+                                    st.caption(f'Headline [{item_id}] was cited but is no longer in the current news feed.')
+                        else:
+                            st.caption('The model did not return any headline references.')
                     else:
                         st.info(
                             'News-based estimate was not produced. Check that the Ollama option is enabled and that this ticker has matched recent headlines. '

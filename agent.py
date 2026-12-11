@@ -279,6 +279,13 @@ def analyze(symbol, model=None, ollama_base_url=None, ollama_api_key=None):
     adjusted = raw.copy()
     adjusted['Close'] = raw['Adj Close']
     metrics = statistics(adjusted, reference=float(raw['Close'].iloc[-1]))
+    metrics['latest_price'] = metrics['reference_price']
+    try:
+        latest_price = float(ticker.fast_info['last_price'])
+        if math.isfinite(latest_price) and latest_price > 0:
+            metrics['latest_price'] = latest_price
+    except (AttributeError, KeyError, TypeError, ValueError, OverflowError):
+        pass
     warnings = []
     company_names = list(COMPANY_NAMES.get(symbol.upper(), ()))
     try:
