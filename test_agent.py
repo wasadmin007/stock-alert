@@ -100,12 +100,18 @@ class AgentTests(unittest.TestCase):
         self.assertFalse(report_is_fresh(expired,now))
     def test_tickers(self):
         self.assertEqual(parse_symbols('nvda, AMD NVDA'),['NVDA','AMD'])
+        self.assertEqual(parse_symbols('shop, RY SHOP', 'Canada'), ['SHOP', 'RY'])
+        self.assertEqual(parse_symbols('reliance, INFY', 'India'), ['RELIANCE', 'INFY'])
         with self.assertRaises(ValueError): parse_symbols('../NVDA')
     def test_bitcoin_alias_resolves_to_yahoo_usd_pair(self):
         self.assertEqual(market_data_symbol('BTC'), 'BTC-USD')
         self.assertEqual(market_data_symbol(' btc '), 'BTC-USD')
         self.assertEqual(market_data_symbol('BTC-USD'), 'BTC-USD')
         self.assertEqual(market_data_symbol('AAPL'), 'AAPL')
+        self.assertEqual(market_data_symbol('SHOP', 'Canada'), 'SHOP.TO')
+        self.assertEqual(market_data_symbol('shop.to', 'Canada'), 'SHOP.TO')
+        self.assertEqual(market_data_symbol('RELIANCE', 'India'), 'RELIANCE.NS')
+        self.assertEqual(market_data_symbol('infy.ns', 'India'), 'INFY.NS')
     def test_crypto_history_without_adjusted_close_uses_close(self):
         history = pd.DataFrame({'Close': [42000.0, 43000.0], 'Volume': [1.0, 2.0]})
         prepared = ensure_adjusted_close(history)

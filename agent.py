@@ -1,4 +1,4 @@
-"""Local US equity research agent. No order placement or investment advice."""
+"""Local U.S. and Canadian equity research agent. No order placement or investment advice."""
 from __future__ import annotations
 import argparse
 from datetime import datetime, timedelta, timezone
@@ -30,11 +30,21 @@ CRYPTO_SYMBOLS = {
     'AVAX': 'AVAX-USD',
     'AVAX-USD': 'AVAX-USD',
 }
+MARKETS = {
+    'US': {'calendar': 'NYSE', 'suffix': '', 'label': 'U.S. equities'},
+    'Canada': {'calendar': 'TSX', 'suffix': '.TO', 'label': 'Canadian equities (TSX)'},
+    'India': {'calendar': 'NSE', 'suffix': '.NS', 'label': 'Indian equities (NSE)'},
+}
 
 
-def market_data_symbol(symbol):
+def market_data_symbol(symbol, market='US'):
     normalized = symbol.strip().upper()
-    return CRYPTO_SYMBOLS.get(normalized, normalized)
+    if market not in MARKETS:
+        raise ValueError('Choose the US, Canada, or India market.')
+    if market == 'US':
+        return CRYPTO_SYMBOLS.get(normalized, normalized)
+    suffix = MARKETS[market]['suffix']
+    return normalized if normalized.endswith(suffix) else f'{normalized}{suffix}'
 
 
 def report_is_fresh(report, now=None, max_age=timedelta(minutes=30)):
@@ -54,19 +64,26 @@ def report_is_fresh(report, now=None, max_age=timedelta(minutes=30)):
     return timedelta(0) <= age < max_age
 
 
-def parse_symbols(text):
+def parse_symbols(text, market='US'):
+    if market not in MARKETS:
+        raise ValueError('Choose the US, Canada, or India market.')
     result = list(dict.fromkeys(re.split(r'[\s,]+', text.strip().upper())))
     if not result or not all(re.fullmatch(r'[A-Z][A-Z0-9.-]{0,11}', s) for s in result):
-        raise ValueError('Enter US equity tickers separated by commas, e.g. NVDA, AMD.')
+        example = {'US': 'NVDA, AMD', 'Canada': 'SHOP, RY', 'India': 'RELIANCE, INFY'}[market]
+        raise ValueError(f'Enter {MARKETS[market]["label"]} tickers separated by commas, e.g. {example}.')
     return result
 
 
-def last_completed_session(now=None):
+def last_completed_session(now=None, market='US'):
     import pandas_market_calendars as mcal
+    if market not in MARKETS:
+        raise ValueError('Choose the US, Canada, or India market.')
     now = pd.Timestamp(now or datetime.now(timezone.utc))
     if now.tzinfo is None:
         raise ValueError('Time must include timezone')
-    schedule = mcal.get_calendar('NYSE').schedule(start_date=(now - pd.Timedelta(days=14)).date(), end_date=now.date())
+    schedule = mcal.get_calendar(MARKETS[market]['calendar']).schedule(
+        start_date=(now - pd.Timedelta(days=14)).date(), end_date=now.date(),
+    )
     complete = schedule[schedule.market_close <= now]
     if complete.empty:
         raise ValueError('No completed session found')
@@ -261,12 +278,17 @@ def percentage_change(prices, sessions):
     return float((close.iloc[-1] / close.iloc[-sessions - 1] - 1) * 100)
 
 
-def market_context(ticker, company_info):
+def market_context(ticker, company_info, market='US'):
     """Summarize broad-market and sector performance without producing a signal."""
     import yfinance as yf
     sector = str(company_info.get('sector') or '').strip()
-    symbols = [('S&P 500', '^GSPC')]
-    if sector in SECTOR_BENCHMARKS:
+    benchmark = {
+        'US': ('S&P 500', '^GSPC'),
+        'Canada': ('S&P/TSX Composite', '^GSPTSE'),
+        'India': ('NIFTY 50', '^NSEI'),
+    }[market]
+    symbols = [benchmark]
+    if market == 'US' and sector in SECTOR_BENCHMARKS:
         symbols.append((f'{sector} sector', SECTOR_BENCHMARKS[sector]))
     context = []
     for label, benchmark_symbol in symbols:
@@ -314,11 +336,11 @@ def options_expected_move(ticker, reference_price, now):
         return None
 
 
-def research_context(symbol, ticker, company_info, reference_price, now):
+def research_context(symbol, ticker, company_info, reference_price, now, market='US'):
     """Collect optional research inputs. Missing provider data is normal."""
-    context = {'market': market_context(ticker, company_info), 'earnings': None, 'analyst_targets': None,
+    context = {'market': market_context(ticker, company_info, market), 'earnings': None, 'analyst_targets': None,
                'eps_revisions': None, 'options_expected_move': options_expected_move(ticker, reference_price, now),
-               'related_symbols': list(RELATED_COMPANIES.get(symbol.upper(), ())), 'research_prompts': []}
+               'related_symbols': list(RELATED_COMPANIES.get(symbol.upper(), ())) if market == 'US' else [], 'research_prompts': []}
     try:
         earnings = ticker.get_earnings_dates(limit=8)
         if earnings is not None and not earnings.empty:
@@ -450,12 +472,14 @@ def ai_analysis(symbol, news, metrics, model, ollama_base_url=None, api_key=None
         return None, None, f'Local AI unavailable or returned an unusable estimate: {exc}'
 
 
-def analyze(symbol, model=None, ollama_base_url=None, ollama_api_key=None):
+def analyze(symbol, model=None, ollama_base_url=None, ollama_api_key=None, market='US'):
     import yfinance as yf
+    if market not in MARKETS:
+        raise ValueError('Choose the US, Canada, or India market.')
     now = datetime.now(timezone.utc)
-    data_symbol = market_data_symbol(symbol)
+    data_symbol = market_data_symbol(symbol, market)
     is_crypto = data_symbol in set(CRYPTO_SYMBOLS.values())
-    expected = (now - timedelta(days=1)).date() if is_crypto else last_completed_session(now)
+    expected = (now - timedelta(days=1)).date() if is_crypto else last_completed_session(now, market)
     ticker = yf.Ticker(data_symbol)
     raw = ticker.history(period='2y', interval='1d', auto_adjust=False, timeout=20)
     raw = raw.loc[[d.date() <= expected for d in raw.index]]
@@ -494,7 +518,7 @@ def analyze(symbol, model=None, ollama_base_url=None, ollama_api_key=None):
         news = []
         warnings.append(f'News provider failed: {exc}')
     if not news: warnings.append('No usable recent headlines returned. This does not imply low risk.')
-    context = research_context(symbol, ticker, company_info, metrics['reference_price'], now)
+    context = research_context(symbol, ticker, company_info, metrics['reference_price'], now, market)
     related_news = []
     for related_symbol in context['related_symbols']:
         try:
@@ -521,7 +545,7 @@ def analyze(symbol, model=None, ollama_base_url=None, ollama_api_key=None):
             f'Yahoo has not published the {expected} daily close for {symbol}; '
             f'showing the latest available completed close from {actual} instead.'
         )
-    return dict(symbol=symbol, data_symbol=data_symbol, company_names=company_names, generated_utc=now.isoformat(), price_session=str(actual), metrics=metrics, news=news, related_news=related_news, research=context, ai=ai, news_outlook=news_outlook, warnings=warnings)
+    return dict(symbol=symbol, data_symbol=data_symbol, market=market, company_names=company_names, generated_utc=now.isoformat(), price_session=str(actual), metrics=metrics, news=news, related_news=related_news, research=context, ai=ai, news_outlook=news_outlook, warnings=warnings)
 
 
 def save_report(report):
@@ -535,12 +559,13 @@ def save_report(report):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--stocks', default='NVDA,AMD,MSFT,GOOGL')
+    parser.add_argument('--market', choices=MARKETS, default='US')
     parser.add_argument('--model', default=None, help='Optional installed Ollama model, e.g. qwen2.5:7b')
     args = parser.parse_args()
     failed = False
-    for symbol in parse_symbols(args.stocks):
+    for symbol in parse_symbols(args.stocks, args.market):
         try:
-            report = analyze(symbol, args.model)
+            report = analyze(symbol, args.model, market=args.market)
             path = save_report(report)
             print(f'{symbol}: saved {path}')
             for h in report['metrics']['horizons'].values():

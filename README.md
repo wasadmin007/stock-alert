@@ -1,6 +1,6 @@
 # Local Stock Intelligence Agent
 
-Personal research starter for US-listed equities. Runs on your computer, requires internet for market data and news. No broker connection, order execution, or paid AI API required. Optional AI uses Ollama on localhost. The first run does not install or schedule anything automatically.
+Personal research starter for U.S.-listed equities, TSX-listed Canadian equities, and NSE-listed Indian equities. Runs on your computer, requires internet for market data and news. No broker connection, order execution, or paid AI API required. Optional AI uses Ollama on localhost. The first run does not install or schedule anything automatically.
 
 Each report also includes optional research context: upcoming reported earnings, analyst target and EPS-revision data, an options-implied move, broad-market and sector performance, and selected related-company headlines. Yahoo may not provide every input for every ticker. The related-company list is a small, manually curated starter map—not a complete supply-chain graph—and none of these inputs are buy/sell recommendations or dependable price forecasts.
 
@@ -16,6 +16,8 @@ python -m streamlit run app.py --server.address 127.0.0.1
 ```
 
 Visit http://localhost:8501 if a browser does not open. Enter a watchlist and click Analyze watchlist.
+
+Use the **Market** dropdown to select **Canada (TSX)** or **India (NSE)**, then enter local tickers without Yahoo suffixes: `SHOP, RY` becomes `SHOP.TO, RY.TO`, while `RELIANCE, INFY` becomes `RELIANCE.NS, INFY.NS`. To open a Canadian-focused entry point directly, run `python -m streamlit run canada_app.py`.
 
 Windows PowerShell: create the venv with `py -3.12 -m venv .venv`, activate with `.\.venv\Scripts\Activate.ps1`, then use the same pip and Streamlit commands.
 
@@ -33,6 +35,18 @@ A 7B model needs several GB of disk and RAM; use a smaller installed model if ne
 
 ```bash
 python agent.py --stocks NVDA,AMD,MSFT,GOOGL --model qwen2.5:7b
+```
+
+For TSX-listed Canadian equities, pass the market explicitly; enter tickers without the `.TO` suffix:
+
+```bash
+python agent.py --market Canada --stocks SHOP,RY --model qwen2.5:7b
+```
+
+For NSE-listed Indian equities:
+
+```bash
+python agent.py --market India --stocks RELIANCE,INFY --model qwen2.5:7b
 ```
 
 Omit `--model` to use numerical analysis and news only. Each report is saved in `reports/` as JSON. An individual ticker failure does not stop the other tickers. Exit status is 1 if any ticker fails.
