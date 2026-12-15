@@ -2,10 +2,12 @@
 from __future__ import annotations
 import argparse
 from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
 import json
 import math
 from pathlib import Path
 import re
+import xml.etree.ElementTree as ET
 import numpy as np
 import pandas as pd
 import requests
@@ -32,8 +34,16 @@ CRYPTO_SYMBOLS = {
 }
 MARKETS = {
     'US': {'calendar': 'NYSE', 'suffix': '', 'label': 'U.S. equities'},
-    'Canada': {'calendar': 'TSX', 'suffix': '.TO', 'label': 'Canadian equities (TSX)'},
-    'India': {'calendar': 'NSE', 'suffix': '.NS', 'label': 'Indian equities (NSE)'},
+    'Canada': {
+        'calendar': 'TSX', 'suffix': '.TO', 'label': 'Canadian equities (TSX)',
+        'news_locale': ('en-CA', 'CA', 'CA:en'),
+        'news_domains': ('theglobeandmail.com', 'bnnbloomberg.ca', 'financialpost.com'),
+    },
+    'India': {
+        'calendar': 'NSE', 'suffix': '.NS', 'label': 'Indian equities (NSE)',
+        'news_locale': ('en-IN', 'IN', 'IN:en'),
+        'news_domains': ('economictimes.indiatimes.com', 'moneycontrol.com', 'livemint.com', 'business-standard.com'),
+    },
 }
 
 
@@ -268,6 +278,89 @@ def normalize_news(raw, now=None, max_age_days=7, symbol=None, company_names=())
         items.append(dict(title=title, source=str(source), published=dt.isoformat(), url=url, summary=str(content.get('summary') or '')[:1200]))
     items.sort(key=lambda x:x['published'], reverse=True)
     return [dict(id=i+1, **item) for i,item in enumerate(items[:20])]
+
+
+def regional_news_query(symbol, company_names, market):
+    """Build a localized publisher query for markets Yahoo News covers sparsely."""
+    names = [name for name in company_names if isinstance(name, str) and name.strip()]
+    subject = names[0] if names else symbol.rsplit('.', 1)[0]
+    domains = MARKETS[market]['news_domains']
+    publisher_filter = ' OR '.join(f'site:{domain}' for domain in domains)
+    return f'"{subject}" ({publisher_filter}) when:7d'
+
+
+def fetch_regional_news(symbol, company_names, market, now=None):
+    """Fetch recent country-specific RSS headlines for Canadian and Indian tickers.
+
+    Google News provides a country edition and links through to the named local
+    publisher. The query is restricted to established financial outlets instead
+    of treating a general web search as evidence.
+    """
+    if market not in ('Canada', 'India'):
+        return []
+    now = now or datetime.now(timezone.utc)
+    language, country, edition = MARKETS[market]['news_locale']
+    response = requests.get(
+        'https://news.google.com/rss/search',
+        params={
+            'q': regional_news_query(symbol, company_names, market),
+            'hl': language,
+            'gl': country,
+            'ceid': edition,
+        },
+        timeout=20,
+    )
+    response.raise_for_status()
+    root = ET.fromstring(response.content)
+    items = []
+    for entry in root.findall('./channel/item'):
+        title = (entry.findtext('title') or '').strip()
+        link = (entry.findtext('link') or '').strip()
+        published = (entry.findtext('pubDate') or '').strip()
+        source_element = entry.find('source')
+        source = (source_element.text or '').strip() if source_element is not None else 'Google News'
+        try:
+            published_at = parsedate_to_datetime(published)
+            if published_at.tzinfo is None:
+                published_at = published_at.replace(tzinfo=timezone.utc)
+            published_at = published_at.astimezone(timezone.utc)
+        except (TypeError, ValueError, IndexError):
+            continue
+        if not title or not link.startswith(('https://', 'http://')):
+            continue
+        # This ticker-specific query is the provider's relevance metadata. It
+        # allows matching even when a headline uses a short company name only.
+        items.append({
+            'title': title,
+            'link': link,
+            'pubDate': published_at.isoformat(),
+            'publisher': source,
+            'relatedTickers': [symbol],
+        })
+    return normalize_news(items, now, symbol=symbol, company_names=company_names)
+
+
+def fetch_news(ticker, data_symbol, company_names, market, now):
+    """Combine Yahoo headlines with the local-market fallback without duplicates."""
+    yahoo_news = normalize_news(
+        ticker.get_news(count=20), now, symbol=data_symbol, company_names=company_names,
+    )
+    if market not in ('Canada', 'India'):
+        return yahoo_news
+    try:
+        regional_news = fetch_regional_news(data_symbol, company_names, market, now)
+    except (requests.RequestException, ET.ParseError, ValueError, TypeError):
+        # Local RSS is additive. A temporary outage must not discard Yahoo data.
+        regional_news = []
+    combined, seen = [], set()
+    for item in [*yahoo_news, *regional_news]:
+        key = item['title'].casefold()
+        if key not in seen:
+            seen.add(key)
+            combined.append(item)
+    combined.sort(key=lambda item: item['published'], reverse=True)
+    return [dict(id=index + 1, **{key: value for key, value in item.items() if key != 'id'})
+            for index, item in enumerate(combined[:20])]
 
 
 def percentage_change(prices, sessions):
@@ -513,7 +606,7 @@ def analyze(symbol, model=None, ollama_base_url=None, ollama_api_key=None, marke
     except Exception:
         pass
     try:
-        news = normalize_news(ticker.get_news(count=20), now, symbol=data_symbol, company_names=company_names)
+        news = fetch_news(ticker, data_symbol, company_names, market, now)
     except Exception as exc:
         news = []
         warnings.append(f'News provider failed: {exc}')

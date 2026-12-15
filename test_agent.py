@@ -1,9 +1,10 @@
 import unittest
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
+from unittest.mock import patch
 import pandas as pd
 import numpy as np
-from agent import ensure_adjusted_close, hourly_scenario, market_data_symbol, normalize_news, options_expected_move, parse_news_outlook, parse_symbols, percentage_change, report_is_fresh, statistics
+from agent import ensure_adjusted_close, fetch_regional_news, hourly_scenario, market_data_symbol, normalize_news, options_expected_move, parse_news_outlook, parse_symbols, percentage_change, regional_news_query, report_is_fresh, statistics
 
 class AgentTests(unittest.TestCase):
     def test_historical_scenarios(self):
@@ -73,6 +74,26 @@ class AgentTests(unittest.TestCase):
         article={'title':'Apple reports quarterly results','pubDate':'2026-12-09T12:00:00Z'}
         out=normalize_news([article],now,symbol='AAPL',company_names=['Apple Inc.'])
         self.assertEqual([item['title'] for item in out],[article['title']])
+    def test_canada_regional_news_query_uses_canadian_publishers(self):
+        query = regional_news_query('SHOP.TO', ['Shopify Inc.'], 'Canada')
+        self.assertIn('Shopify Inc.', query)
+        self.assertIn('theglobeandmail.com', query)
+        self.assertIn('bnnbloomberg.ca', query)
+    def test_india_regional_news_rss_is_normalized_and_ticker_matched(self):
+        now = datetime(2026, 12, 10, tzinfo=timezone.utc)
+        feed = b'''<?xml version="1.0"?><rss><channel><item>
+        <title>Reliance Industries announces an update</title>
+        <link>https://news.google.com/articles/example</link>
+        <pubDate>Tue, 09 Dec 2026 12:00:00 GMT</pubDate>
+        <source>Moneycontrol</source>
+        </item></channel></rss>'''
+        response = SimpleNamespace(content=feed, raise_for_status=lambda: None)
+        with patch('agent.requests.get', return_value=response) as get:
+            items = fetch_regional_news('RELIANCE.NS', ['Reliance Industries Limited'], 'India', now)
+        self.assertEqual(items[0]['title'], 'Reliance Industries announces an update')
+        self.assertEqual(items[0]['source'], 'Moneycontrol')
+        self.assertEqual(items[0]['id'], 1)
+        self.assertEqual(get.call_args.kwargs['params']['gl'], 'IN')
     def test_news_outlook_uses_estimated_close_and_valid_citations(self):
         content='{"estimated_close":101.25,"summary":"A company headline may help shares. [1]","reasons":["Company update may support demand. [1]"],"historical_context":"Past one-day moves had a middle close near 100.50.","risks":"The broader market may still pull the price lower.","news_ids":[1]}'
         outlook=parse_news_outlook(content,{'reference_price':100.0},[{'id':1}])
