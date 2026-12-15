@@ -194,6 +194,33 @@ def render_historical_scenario_card(metrics, horizon_key, label, market):
     )
 
 
+def render_news_estimate_message(outlook, metrics, market):
+    """Show the full narrative message alongside the compact estimate card."""
+    estimate = outlook['estimated_close']
+    change = estimate - metrics['reference_price']
+    if change > 0:
+        move = f"about {format_money(change, market)} higher ({outlook['change_pct']:+.2f}%)"
+    elif change < 0:
+        move = f"about {format_money(abs(change), market)} lower ({outlook['change_pct']:+.2f}%)"
+    else:
+        move = 'about unchanged (0.00%)'
+    references = ', '.join(f"[{item_id}]" for item_id in outlook['news_ids'])
+    message = (
+        f"**Next trading session close: {format_money(estimate, market)}**\n\n"
+        f"That is {move} than the last close of {format_money(metrics['reference_price'], market)}.\n\n"
+        f"**Why:** {outlook['summary']}\n\n"
+        f"**Historical context:** {outlook['historical_context']}\n\n"
+        f"**Headlines used:** {references}\n\n"
+        'Experimental AI estimate, not a reliable or validated forecast.'
+    )
+    if outlook['direction'] == 'up':
+        st.success(message, icon=':material/trending_up:')
+    elif outlook['direction'] == 'down':
+        st.error(message, icon=':material/trending_down:')
+    else:
+        st.info(message, icon=':material/trending_flat:')
+
+
 @st.cache_data(ttl='10m', show_spinner=False)
 def load_sidebar_movers():
     """Read the public daily movers file without fetching S3 on every rerun."""
@@ -447,6 +474,7 @@ if symbols and view_mode == 'Mobile' and mobile_results_active:
             )
             st.write(f"**Why:** {outlook['summary']}")
             st.caption('Experimental estimate, not a reliable or validated forecast.')
+            render_news_estimate_message(outlook, metrics, report_market)
 
             cited_ids = [str(item_id) for item_id in outlook.get('news_ids', [])]
             cited_headlines = {
@@ -600,6 +628,7 @@ if symbols and view_mode == 'Desktop':
                         )
                         st.write(f"**Why:** {outlook['summary']}")
                         st.caption('Experimental estimate, not a reliable or validated forecast.')
+                        render_news_estimate_message(outlook, metrics, report_market)
                         cited_ids = [str(item_id) for item_id in outlook.get('news_ids', [])]
                         cited_headlines = {
                             str(item.get('id')): item
