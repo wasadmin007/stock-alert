@@ -16,7 +16,7 @@ from monitor import evaluate
 from movers import load_latest_movers
 from visitors import record_daily_request
 
-st.set_page_config(page_title='Stock intelligence', page_icon=':material/monitoring:', layout='wide')
+st.set_page_config(page_title='Stock Intelligence', page_icon=':material/monitoring:', layout='wide')
 
 CURRENCY_SYMBOLS = {'US': '$', 'Canada': 'C$', 'India': '₹'}
 
