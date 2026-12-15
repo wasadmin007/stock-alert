@@ -2,3 +2,4 @@ python
 reports
 request_counts.json
 request_counts.tmp
+__pycache__
