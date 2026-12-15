@@ -587,27 +587,19 @@ if symbols and view_mode == 'Desktop':
                     if outlook:
                         estimate = outlook['estimated_close']
                         change = estimate - metrics['reference_price']
-                        if change > 0:
-                            move = f"about {format_money(change, report_market)} higher ({outlook['change_pct']:+.2f}%)"
-                        elif change < 0:
-                            move = f"about {format_money(abs(change), report_market)} lower ({outlook['change_pct']:+.2f}%)"
-                        else:
-                            move = 'about unchanged (0.00%)'
-                        references = ', '.join(f"[{item_id}]" for item_id in outlook['news_ids'])
-                        message = (
-                            f"**Next trading session close: {format_money(estimate, report_market)}**\n\n"
-                            f"That is {move} than the last close of {format_money(metrics['reference_price'], report_market)}.\n\n"
-                            f"**Why:** {outlook['summary']}\n\n"
-                            f"**Historical context:** {outlook['historical_context']}\n\n"
-                            f"**Headlines used:** {references}\n\n"
-                            'Experimental AI estimate, not a reliable or validated forecast.'
+                        forecast_delta = (
+                            f"{format_money(change, report_market, signed=True)} "
+                            f"({outlook['change_pct']:+.2f}%) vs. last close"
                         )
-                        if outlook['direction'] == 'up':
-                            st.success(message, icon=':material/trending_up:')
-                        elif outlook['direction'] == 'down':
-                            st.error(message, icon=':material/trending_down:')
-                        else:
-                            st.info(message, icon=':material/trending_flat:')
+                        st.subheader('News-based next-day estimate', icon=':material/auto_awesome:')
+                        st.metric(
+                            'Estimated closing price',
+                            format_money(estimate, report_market),
+                            forecast_delta,
+                            border=True,
+                        )
+                        st.write(f"**Why:** {outlook['summary']}")
+                        st.caption('Experimental estimate, not a reliable or validated forecast.')
                         cited_ids = [str(item_id) for item_id in outlook.get('news_ids', [])]
                         cited_headlines = {
                             str(item.get('id')): item
