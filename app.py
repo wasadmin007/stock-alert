@@ -375,11 +375,15 @@ if run and symbols:
             existing_report.get('data_symbol', existing_report.get('symbol'))
             if existing_report else None
         )
+        needs_ai_estimate = bool(
+            existing_report and enabled and not existing_report.get('news_outlook')
+        )
         if (
             existing_report
             and stored_data_symbol == expected_data_symbol
             and report_is_fresh(existing_report)
             and 'next_hour' in existing_report.get('metrics', {})
+            and not needs_ai_estimate
         ):
             reused_symbols.append(symbol)
             continue
