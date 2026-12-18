@@ -1,11 +1,13 @@
 import json
 import os
+import altair as alt
 import pandas as pd
 import streamlit as st
 from agent import (
     MARKETS,
     REPORTS,
     analyze,
+    lookup_tickers,
     market_data_symbol,
     news_mentions_symbol,
     parse_symbols,
@@ -26,6 +28,51 @@ def format_money(value, market='US', signed=False):
     symbol = CURRENCY_SYMBOLS.get(market, '$')
     number = f'{float(value):+,.2f}' if signed else f'{float(value):,.2f}'
     return f'{symbol}{number}'
+
+
+@st.cache_data(ttl='1h', max_entries=100, show_spinner=False)
+def lookup_company_tickers(query, market):
+    """Cache bounded company-name searches instead of repeating provider calls."""
+    return lookup_tickers(query, market)
+
+
+def render_ticker_lookup(market, watchlist_key):
+    """Render a company search that adds an exchange-local ticker to the watchlist."""
+    result_key = f'ticker_lookup_results_{market}_{watchlist_key}'
+    error_key = f'ticker_lookup_error_{market}_{watchlist_key}'
+    with st.expander('Find ticker', icon=':material/search:'):
+        with st.form(f'ticker_lookup_form_{market}_{watchlist_key}', border=False):
+            query = st.text_input(
+                'Company name',
+                key=f'ticker_lookup_query_{market}_{watchlist_key}',
+                placeholder='Search a company, e.g. Nvidia',
+            )
+            search = st.form_submit_button('Search', icon=':material/search:')
+        if search:
+            if len(query.strip()) < 2:
+                st.session_state[result_key] = []
+                st.session_state[error_key] = 'Enter at least two letters of a company name.'
+            else:
+                try:
+                    st.session_state[result_key] = lookup_company_tickers(query, market)
+                    st.session_state[error_key] = ''
+                except Exception:
+                    st.session_state[result_key] = []
+                    st.session_state[error_key] = 'Ticker lookup is temporarily unavailable. Try again shortly.'
+        if error := st.session_state.get(error_key):
+            st.warning(error)
+        for item in st.session_state.get(result_key, []):
+            name_column, use_column = st.columns([3, 1], vertical_alignment='center')
+            name_column.markdown(f"**{item['symbol']}** · {item['name']}")
+            if item.get('exchange'):
+                name_column.caption(item['exchange'])
+            if use_column.button(
+                'Add',
+                key=f"add_ticker_{market}_{watchlist_key}_{item['data_symbol']}",
+                icon=':material/add:',
+            ):
+                st.session_state['ticker_lookup_pending'] = (watchlist_key, item['symbol'])
+                st.rerun()
 
 
 @st.cache_data(ttl=60)
@@ -247,6 +294,111 @@ def load_sidebar_movers():
     return load_latest_movers()
 
 
+@st.cache_data(ttl='5m', show_spinner=False)
+def load_price_chart(data_symbol, period, interval):
+    """Load a bounded price series for the on-demand chart dialog."""
+    import yfinance as yf
+
+    history = yf.Ticker(data_symbol).history(
+        period=period, interval=interval, auto_adjust=False, timeout=20,
+    )
+    if history is None or history.empty or 'Close' not in history:
+        return pd.DataFrame(columns=['Date', 'Close'])
+    chart = history[['Close']].dropna().reset_index()
+    date_column = chart.columns[0]
+    return chart.rename(columns={date_column: 'Date'})
+
+
+@st.dialog('Price chart')
+def show_price_chart(symbol, data_symbol, market):
+    """Display a compact, on-demand price chart without loading it by default."""
+    choices = {
+        'Current': ('1d', '5m'),
+        '3 months': ('3mo', '1d'),
+        '1 year': ('1y', '1d'),
+        '3 years': ('3y', '1d'),
+        '5 years': ('5y', '1d'),
+    }
+    period_label = st.segmented_control(
+        'Chart period',
+        list(choices),
+        default='3 months',
+        key=f'chart_period_{symbol}',
+        required=True,
+    )
+    period, interval = choices[period_label]
+    with st.spinner(f'Loading {symbol} chart…'):
+        chart = load_price_chart(data_symbol, period, interval)
+    if chart.empty:
+        st.info('Price-chart data is unavailable for this period.', icon=':material/show_chart:')
+        return
+    latest = float(chart['Close'].iloc[-1])
+    st.metric(
+        'Latest chart price',
+        format_money(latest, market),
+        f'{period_label} view',
+    )
+    x_encoding = alt.X('Date:T', title=None)
+    y_encoding = alt.Y(
+        'Close:Q',
+        title=f"Price ({CURRENCY_SYMBOLS.get(market, '$')})",
+        scale=alt.Scale(zero=False),
+    )
+    tooltip = [
+        alt.Tooltip('Date:T', title='Date'),
+        alt.Tooltip('Close:Q', title='Price', format=',.2f'),
+    ]
+    nearest = alt.selection_point(
+        nearest=True,
+        on='pointermove',
+        fields=['Date'],
+        empty=False,
+    )
+    price_line = (
+        alt.Chart(chart)
+        .mark_line(
+            color='#2563eb',
+            strokeWidth=3,
+            interpolate='monotone',
+        )
+        .encode(x=x_encoding, y=y_encoding)
+    )
+    hover_target = (
+        alt.Chart(chart)
+        # A transparent vertical rule captures pointer movement anywhere in
+        # the chart height for its date, rather than only on the blue line.
+        .mark_rule(opacity=0, strokeWidth=18)
+        .encode(x=x_encoding, tooltip=tooltip)
+        .add_params(nearest)
+    )
+    hover_point = (
+        alt.Chart(chart)
+        .mark_point(color='#2563eb', size=90)
+        .encode(
+            x=x_encoding,
+            y=y_encoding,
+            opacity=alt.condition(nearest, alt.value(1), alt.value(0)),
+            tooltip=tooltip,
+        )
+    )
+    hover_rule = (
+        alt.Chart(chart)
+        .mark_rule(color='#94a3b8', strokeDash=[4, 4])
+        .encode(x=x_encoding)
+        .transform_filter(nearest)
+    )
+    price_chart = (
+        alt.layer(price_line, hover_target, hover_point, hover_rule)
+        .properties(height=360)
+        .interactive()
+    )
+    st.altair_chart(price_chart, width='stretch')
+    st.caption(
+        'Chart prices may be delayed and can differ from the latest trade. '
+        'Historical prices are for research only.'
+    )
+
+
 def render_sidebar_movers():
     scan = load_sidebar_movers()
     st.subheader('Daily top gainers', icon=':material/trending_up:')
@@ -297,6 +449,13 @@ mobile_results_active = st.session_state.get('mobile_results_active', False)
 # News-based estimates are opt-out. Keep the model fixed in code so all
 # analyses use the configured local or cloud-appropriate model.
 st.session_state.setdefault('mobile_ai_enabled', True)
+pending_ticker = st.session_state.pop('ticker_lookup_pending', None)
+if pending_ticker:
+    watchlist_key, ticker = pending_ticker
+    current_watchlist = str(st.session_state.get(watchlist_key, '')).strip()
+    st.session_state[watchlist_key] = (
+        f'{current_watchlist}, {ticker}' if current_watchlist else ticker
+    )
 default_market = os.getenv('STOCK_APP_DEFAULT_MARKET', 'US')
 market_options = {'US': 'United States', 'Canada': 'Canada (TSX)', 'India': 'India (NSE)'}
 market_examples = {'US': 'NVDA, MSFT', 'Canada': 'SHOP, RY', 'India': 'RELIANCE, INFY'}
@@ -317,6 +476,7 @@ with st.sidebar:
             key='desktop_watchlist',
             placeholder=f"Enter ticker(s) to watch, e.g. {market_examples[market]}",
         )
+        render_ticker_lookup(market, 'desktop_watchlist')
         enabled = st.checkbox(
             'Use local Ollama for news-based estimate',
             value=True,
@@ -356,6 +516,7 @@ if view_mode == 'Mobile':
             placeholder=f"Enter ticker(s) to watch, e.g. {market_examples[market]}",
             help='Enter ticker symbols separated by commas.',
         )
+        render_ticker_lookup(market, 'mobile_watchlist')
         enabled = st.toggle(
             'Use Ollama for news-based estimate',
             key='mobile_ai_enabled',
@@ -607,7 +768,19 @@ if symbols and view_mode == 'Desktop':
         for symbol in symbols:
             report = reports.get(symbol)
             with st.container(border=True):
-                st.markdown(f'### {symbol}')
+                symbol_title, chart_action = st.columns([4, 1], vertical_alignment='center')
+                symbol_title.markdown(f'### {symbol}')
+                if report and chart_action.button(
+                    'Price chart',
+                    key=f'open_price_chart_{symbol}',
+                    icon=':material/query_stats:',
+                    width='stretch',
+                ):
+                    show_price_chart(
+                        symbol,
+                        report.get('data_symbol', market_data_symbol(symbol, market)),
+                        report.get('market', market),
+                    )
                 if report:
                     metrics = report['metrics']
                     report_market = report.get('market', market)

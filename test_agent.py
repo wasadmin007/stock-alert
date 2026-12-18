@@ -4,7 +4,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 import pandas as pd
 import numpy as np
-from agent import ensure_adjusted_close, fetch_regional_news, hourly_scenario, market_data_symbol, normalize_news, options_expected_move, parse_news_outlook, parse_symbols, percentage_change, regional_news_query, report_is_fresh, statistics
+from agent import ensure_adjusted_close, fetch_regional_news, hourly_scenario, lookup_tickers, market_data_symbol, normalize_news, options_expected_move, parse_news_outlook, parse_symbols, percentage_change, regional_news_query, report_is_fresh, statistics
 
 class AgentTests(unittest.TestCase):
     def test_historical_scenarios(self):
@@ -135,6 +135,23 @@ class AgentTests(unittest.TestCase):
         self.assertEqual(market_data_symbol('shop.to', 'Canada'), 'SHOP.TO')
         self.assertEqual(market_data_symbol('RELIANCE', 'India'), 'RELIANCE.NS')
         self.assertEqual(market_data_symbol('infy.ns', 'India'), 'INFY.NS')
+    @patch('yfinance.Search')
+    def test_company_lookup_filters_to_selected_market(self, search):
+        search.return_value = SimpleNamespace(quotes=[
+            {'symbol': 'SHOP', 'quoteType': 'EQUITY', 'shortname': 'Shopify Inc.', 'exchange': 'NMS'},
+            {'symbol': 'SHOP.TO', 'quoteType': 'EQUITY', 'shortname': 'Shopify Inc.', 'exchange': 'TOR'},
+            {'symbol': 'INFY.NS', 'quoteType': 'EQUITY', 'shortname': 'Infosys Ltd.', 'exchange': 'NSI'},
+        ])
+        canada = lookup_tickers('Shopify', 'Canada')
+        india = lookup_tickers('Infosys', 'India')
+        self.assertEqual(canada, [{
+            'symbol': 'SHOP', 'data_symbol': 'SHOP.TO',
+            'name': 'Shopify Inc.', 'exchange': 'TOR',
+        }])
+        self.assertEqual(india, [{
+            'symbol': 'INFY', 'data_symbol': 'INFY.NS',
+            'name': 'Infosys Ltd.', 'exchange': 'NSI',
+        }])
     def test_crypto_history_without_adjusted_close_uses_close(self):
         history = pd.DataFrame({'Close': [42000.0, 43000.0], 'Volume': [1.0, 2.0]})
         prepared = ensure_adjusted_close(history)

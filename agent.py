@@ -57,6 +57,42 @@ def market_data_symbol(symbol, market='US'):
     return normalized if normalized.endswith(suffix) else f'{normalized}{suffix}'
 
 
+def lookup_tickers(query, market='US'):
+    """Find listed-company tickers through Yahoo Finance for the selected market."""
+    import yfinance as yf
+
+    if market not in MARKETS:
+        raise ValueError('Choose the US, Canada, or India market.')
+    query = str(query).strip()
+    if len(query) < 2:
+        return []
+    quotes = yf.Search(query, max_results=12, news_count=0).quotes or []
+    suffix = MARKETS[market]['suffix']
+    results, seen = [], set()
+    for quote in quotes:
+        if not isinstance(quote, dict):
+            continue
+        data_symbol = str(quote.get('symbol') or '').strip().upper()
+        quote_type = str(quote.get('quoteType') or '').upper()
+        if not data_symbol or quote_type not in {'EQUITY', 'ETF'}:
+            continue
+        if market != 'US' and not data_symbol.endswith(suffix):
+            continue
+        if market == 'US' and data_symbol.endswith(('.TO', '.NS')):
+            continue
+        display_symbol = data_symbol[:-len(suffix)] if suffix else data_symbol
+        if display_symbol in seen:
+            continue
+        seen.add(display_symbol)
+        results.append({
+            'symbol': display_symbol,
+            'data_symbol': data_symbol,
+            'name': str(quote.get('longname') or quote.get('shortname') or display_symbol),
+            'exchange': str(quote.get('exchange') or ''),
+        })
+    return results[:8]
+
+
 def report_is_fresh(report, now=None, max_age=timedelta(minutes=30)):
     generated = report.get('generated_utc')
     if not isinstance(generated, str):
