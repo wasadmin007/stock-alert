@@ -169,6 +169,26 @@ def render_next_hour_scenario(metrics, market):
     )
 
 
+def render_next_hour_news_estimate(outlook, metrics, market):
+    """Show the separate, news-grounded next-hour estimate when AI is available."""
+    if not outlook:
+        return
+    change = outlook['estimated_close'] - metrics['latest_price']
+    st.markdown('**News-based next-hour estimate**')
+    st.metric(
+        'Estimated price in one hour',
+        format_money(outlook['estimated_close'], market),
+        f"{format_money(change, market, signed=True)} ({outlook['change_pct']:+.2f}%) vs. latest price",
+        border=True,
+        help='Experimental AI estimate grounded in recent headlines and hourly price history. It is not a reliable or validated prediction.',
+    )
+    st.caption(
+        f"Why: {outlook['summary']} Headlines used: "
+        f"{', '.join(f'[{item_id}]' for item_id in outlook['news_ids'])}. "
+        'Very short-term prices can change abruptly.'
+    )
+
+
 def render_historical_scenario_card(metrics, horizon_key, label, market):
     """Render the detailed historical-range card used on mobile and desktop."""
     horizon = metrics['horizons'][horizon_key]
@@ -402,6 +422,7 @@ if run and symbols:
             and stored_data_symbol == expected_data_symbol
             and report_is_fresh(existing_report)
             and 'next_hour' in existing_report.get('metrics', {})
+            and '126' in existing_report.get('metrics', {}).get('horizons', {})
             and not needs_ai_estimate
         ):
             reused_symbols.append(symbol)
@@ -450,6 +471,9 @@ if symbols and view_mode == 'Mobile' and mobile_results_active:
         quick_metrics[0].metric('5-day change', f"{metrics['five_day_return_pct']:+.2f}%")
         quick_metrics[1].metric('RSI momentum', f"{metrics['rsi']:.1f} / 100")
         render_next_hour_scenario(metrics, report_market)
+        render_next_hour_news_estimate(
+            mobile_report.get('next_hour_news_outlook'), metrics, report_market,
+        )
 
         outlook = mobile_report.get('news_outlook')
         if outlook:
@@ -502,8 +526,11 @@ if symbols and view_mode == 'Mobile' and mobile_results_active:
                 st.warning(warning)
 
         st.subheader('Historical price scenarios')
-        horizon_labels = {'1': 'Next trading day', '5': 'Next trading week', '21': 'About one trading month'}
-        for horizon_key in ('1', '5', '21'):
+        horizon_labels = {
+            '1': 'Next trading day', '5': 'Next trading week',
+            '21': 'About one trading month', '126': 'About six trading months',
+        }
+        for horizon_key in ('1', '5', '21', '126'):
             with st.container(border=True):
                 render_historical_scenario_card(metrics, horizon_key, horizon_labels[horizon_key], report_market)
 
@@ -603,6 +630,9 @@ if symbols and view_mode == 'Desktop':
                         help='Annualized historical volatility. A higher number means larger recent price swings, not a direction.',
                     )
                     render_next_hour_scenario(metrics, report_market)
+                    render_next_hour_news_estimate(
+                        report.get('next_hour_news_outlook'), metrics, report_market,
+                    )
                     outlook = report.get('news_outlook')
                     if outlook:
                         estimate = outlook['estimated_close']
@@ -651,9 +681,10 @@ if symbols and view_mode == 'Desktop':
                         '1': 'Next trading day',
                         '5': 'Next trading week',
                         '21': 'About one trading month',
+                        '126': 'About six trading months',
                     }
-                    scenario_cols = st.columns(3)
-                    for column, horizon_key in zip(scenario_cols, ('1', '5', '21')):
+                    scenario_cols = st.columns(4)
+                    for column, horizon_key in zip(scenario_cols, ('1', '5', '21', '126')):
                         with column.container(border=True):
                             render_historical_scenario_card(metrics, horizon_key, scenario_labels[horizon_key], report_market)
                     render_research_context(report, symbol)
@@ -695,11 +726,11 @@ if symbols and view_mode == 'Desktop':
             metrics = report['metrics']
             report_market = report.get('market', market)
             st.markdown('**Estimated closes from past price changes**')
-            estimate_cols = st.columns(3)
+            estimate_cols = st.columns(4)
             for column, horizon_key, label in zip(
                 estimate_cols,
-                ('1', '5', '21'),
-                ('Next trading day', 'Next trading week', 'About one trading month'),
+                ('1', '5', '21', '126'),
+                ('Next trading day', 'Next trading week', 'About one trading month', 'About six trading months'),
             ):
                 horizon = metrics['horizons'][horizon_key]
                 column.metric(
