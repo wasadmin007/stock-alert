@@ -156,7 +156,7 @@ def render_next_hour_scenario(metrics, market):
         'Estimated value',
         format_money(scenario['median'], market),
         f"{scenario['median_return_pct']:+.2f}% from latest price",
-        help='Median of recent completed hourly returns. This is an experimental estimate, not a reliable prediction.',
+        help='Median of recent completed hourly returns. This is a possible estimate based on past data, not a guaranteed prediction.',
     )
     scenario_columns[2].metric(
         'Upper-side example',
@@ -180,7 +180,7 @@ def render_next_hour_news_estimate(outlook, metrics, market):
         format_money(outlook['estimated_close'], market),
         f"{format_money(change, market, signed=True)} ({outlook['change_pct']:+.2f}%) vs. latest price",
         border=True,
-        help='Experimental AI estimate grounded in recent headlines and hourly price history. It is not a reliable or validated prediction.',
+        help='Possible AI estimate grounded in recent headlines and hourly price history. It is informational only and not guaranteed.',
     )
     st.caption(
         f"Why: {outlook['summary']} Headlines used: "
@@ -231,7 +231,7 @@ def render_news_estimate_message(outlook, metrics, market):
         f"**Why:** {outlook['summary']}\n\n"
         f"**Historical context:** {outlook['historical_context']}\n\n"
         f"**Headlines used:** {references}\n\n"
-        'Experimental AI estimate, not a reliable or validated forecast.'
+        'Possible AI estimate based on available information; not investment advice or a guarantee.'
     )
     if outlook['direction'] == 'up':
         st.success(message, icon=':material/trending_up:')
@@ -489,7 +489,7 @@ if symbols and view_mode == 'Mobile' and mobile_results_active:
                 border=True,
             )
             st.write(f"**Why:** {outlook['summary']}")
-            st.caption('Experimental estimate, not a reliable or validated forecast.')
+            st.caption('Possible price estimate based on available information; not investment advice or a guarantee.')
             render_news_estimate_message(outlook, metrics, report_market)
 
             cited_ids = [str(item_id) for item_id in outlook.get('news_ids', [])]
@@ -649,7 +649,7 @@ if symbols and view_mode == 'Desktop':
                             border=True,
                         )
                         st.write(f"**Why:** {outlook['summary']}")
-                        st.caption('Experimental estimate, not a reliable or validated forecast.')
+                        st.caption('Possible price estimate based on available information; not investment advice or a guarantee.')
                         render_news_estimate_message(outlook, metrics, report_market)
                         cited_ids = [str(item_id) for item_id in outlook.get('news_ids', [])]
                         cited_headlines = {
@@ -785,7 +785,7 @@ with st.expander('About us', icon=':material/info:'):
         'market context, and recent company news across U.S., Canadian, and Indian equities.'
     )
     st.caption(
-        'Forecasts and AI-generated summaries are experimental research tools, not investment advice, '
+        'Forecasts and AI-generated summaries are informational research tools, not investment advice, '
         'trading recommendations, or guarantees of future performance.'
     )
 

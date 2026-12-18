@@ -539,7 +539,7 @@ def ai_analysis(
         'reasons (one to three brief evidence-based reasons), historical_context (one simple-English sentence), '
         'risks (one simple-English sentence describing what could make the estimate wrong), and news_ids (array of supplied integer IDs). '
         'Cite each news-based reason with its ID, such as [2]. Do not return a range, probabilities, markdown, or extra fields. '
-        'This is an experimental estimate, not a reliable or validated forecast. Do not give trading recommendations or invent facts.')
+        'This is a possible estimate based on supplied information, not investment advice or a guarantee. Do not give trading recommendations or invent facts.')
     data = json.dumps(
         {'symbol': symbol, 'forecast_horizon': forecast_horizon, 'news': news, 'metrics': metrics},
         ensure_ascii=False, allow_nan=False,
