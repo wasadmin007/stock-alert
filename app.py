@@ -274,6 +274,9 @@ user_agent = st.context.headers.get('User-Agent', '').casefold()
 mobile_default = any(token in user_agent for token in ('android', 'iphone', 'ipad', 'mobile'))
 view_mode = 'Mobile' if mobile_default else 'Desktop'
 mobile_results_active = st.session_state.get('mobile_results_active', False)
+# News-based estimates are opt-out. Keep the model fixed in code so all
+# analyses use the configured local or cloud-appropriate model.
+st.session_state.setdefault('mobile_ai_enabled', True)
 default_market = os.getenv('STOCK_APP_DEFAULT_MARKET', 'US')
 market_options = {'US': 'United States', 'Canada': 'Canada (TSX)', 'India': 'India (NSE)'}
 market_examples = {'US': 'NVDA, MSFT', 'Canada': 'SHOP, RY', 'India': 'RELIANCE, INFY'}
@@ -296,23 +299,18 @@ with st.sidebar:
         )
         enabled = st.checkbox(
             'Use local Ollama for news-based estimate',
-            value=False,
+            value=True,
             key='desktop_ai_enabled',
             help='Local runs use Ollama on this computer. Streamlit Cloud needs a remotely reachable Ollama server configured in app secrets.',
         )
-        model = st.text_input(
-            'Ollama model name',
-            default_model,
-            disabled=not enabled,
-            key='desktop_ollama_model',
-            help='For Ollama Cloud, use a direct API model name listed by Ollama (for example, gemma4:31b). Local Ollama can use a locally available model such as qwen2.5:7b.',
-        )
+        model = default_model
+        st.caption(f'AI model: {model}')
         desktop_run = st.button('Analyze watchlist', type='primary', icon=':material/refresh:', width='stretch')
         st.caption('For Streamlit Cloud, configure OLLAMA_BASE_URL in app secrets to point to a remote Ollama server. Otherwise, only historical context is shown.')
     else:
         stocks = st.session_state.get('mobile_watchlist', '')
         enabled = st.session_state.get('mobile_ai_enabled', False)
-        model = st.session_state.get('mobile_ollama_model', default_model)
+        model = default_model
         desktop_run = False
 
     if market == 'US':
@@ -332,8 +330,6 @@ if view_mode == 'Mobile':
     else:
         st.subheader('Your watchlist')
         st.session_state.setdefault('mobile_watchlist', '')
-        st.session_state.setdefault('mobile_ai_enabled', False)
-        st.session_state.setdefault('mobile_ollama_model', default_model)
         stocks = st.text_input(
             'Stock symbols',
             key='mobile_watchlist',
@@ -345,12 +341,8 @@ if view_mode == 'Mobile':
             key='mobile_ai_enabled',
             help='Requires a reachable Ollama server. Configure OLLAMA_BASE_URL in Streamlit Cloud secrets.',
         )
-        model = st.text_input(
-            'Ollama model name',
-            key='mobile_ollama_model',
-            disabled=not enabled,
-            help='For Ollama Cloud use a direct API model name, such as gemma4:31b.',
-        )
+        model = default_model
+        st.caption(f'AI model: {model}')
         mobile_run = st.button(
             'Analyze watchlist',
             type='primary',
