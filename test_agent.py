@@ -4,7 +4,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 import pandas as pd
 import numpy as np
-from agent import ensure_adjusted_close, fetch_regional_news, hourly_scenario, lookup_tickers, market_data_symbol, normalize_news, options_expected_move, parse_news_outlook, parse_symbols, percentage_change, regional_news_query, report_is_fresh, statistics
+from agent import earnings_context, ensure_adjusted_close, fetch_regional_news, hourly_scenario, lookup_tickers, market_data_symbol, normalize_news, options_expected_move, parse_news_outlook, parse_symbols, percentage_change, regional_news_query, report_is_fresh, statistics
 
 class AgentTests(unittest.TestCase):
     def test_historical_scenarios(self):
@@ -152,6 +152,49 @@ class AgentTests(unittest.TestCase):
             'symbol': 'INFY', 'data_symbol': 'INFY.NS',
             'name': 'Infosys Ltd.', 'exchange': 'NSI',
         }])
+    def test_earnings_context_includes_last_and_next_quarter(self):
+        dates = pd.to_datetime(['2026-12-01', '2027-01-20'], utc=True)
+        earnings = pd.DataFrame({
+            'Reported EPS': [1.25, np.nan],
+            'EPS Estimate': [1.10, 1.30],
+            'Surprise(%)': [13.64, np.nan],
+        }, index=dates)
+        quarterly_income = pd.DataFrame(
+            {pd.Timestamp('2026-09-30'): [25_000_000.0, 3_000_000.0]},
+            index=['Total Revenue', 'Net Income'],
+        )
+        revenue_estimates = pd.DataFrame({'avg': [28_000_000.0]}, index=['+1q'])
+        ticker = SimpleNamespace(
+            get_earnings_dates=lambda limit: earnings,
+            quarterly_income_stmt=quarterly_income,
+            get_revenue_estimate=lambda: revenue_estimates,
+        )
+        result = earnings_context(ticker, datetime(2026, 12, 10, tzinfo=timezone.utc))
+        self.assertEqual(result['version'], 4)
+        self.assertEqual(result['last']['date'][:10], '2026-12-01')
+        self.assertAlmostEqual(result['last']['reported_eps'], 1.25)
+        self.assertAlmostEqual(result['last']['estimated_eps'], 1.10)
+        self.assertAlmostEqual(result['last']['surprise_pct'], 13.64)
+        self.assertEqual(result['next']['date'][:10], '2027-01-20')
+        self.assertEqual(result['next']['days_until'], 41)
+        self.assertAlmostEqual(result['next']['estimated_eps'], 1.30)
+        self.assertAlmostEqual(result['last']['revenue'], 25_000_000.0)
+        self.assertAlmostEqual(result['last']['net_profit'], 3_000_000.0)
+        self.assertAlmostEqual(result['next']['revenue_estimate'], 28_000_000.0)
+    def test_earnings_context_uses_financial_statement_when_past_dates_missing(self):
+        quarterly_income = pd.DataFrame(
+            {pd.Timestamp('2026-09-30'): [2_500_000_000.0, 320_000_000.0]},
+            index=['Total Revenue', 'Net Income'],
+        )
+        ticker = SimpleNamespace(
+            get_earnings_dates=lambda limit: pd.DataFrame(),
+            quarterly_income_stmt=quarterly_income,
+            get_revenue_estimate=lambda: pd.DataFrame(),
+        )
+        result = earnings_context(ticker, datetime(2026, 12, 10, tzinfo=timezone.utc))
+        self.assertEqual(result['last']['date'][:10], '2026-09-30')
+        self.assertAlmostEqual(result['last']['revenue'], 2_500_000_000.0)
+        self.assertAlmostEqual(result['last']['net_profit'], 320_000_000.0)
     def test_crypto_history_without_adjusted_close_uses_close(self):
         history = pd.DataFrame({'Close': [42000.0, 43000.0], 'Volume': [1.0, 2.0]})
         prepared = ensure_adjusted_close(history)

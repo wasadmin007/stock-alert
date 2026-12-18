@@ -30,6 +30,19 @@ def format_money(value, market='US', signed=False):
     return f'{symbol}{number}'
 
 
+def format_large_money(value, market='US'):
+    """Format company-scale financial values in millions or billions."""
+    value = float(value)
+    symbol = CURRENCY_SYMBOLS.get(market, '$')
+    sign = '-' if value < 0 else ''
+    magnitude = abs(value)
+    if magnitude >= 1_000_000_000:
+        return f'{sign}{symbol}{magnitude / 1_000_000_000:.2f}B'
+    if magnitude >= 1_000_000:
+        return f'{sign}{symbol}{magnitude / 1_000_000:.2f}M'
+    return format_money(value, market)
+
+
 @st.cache_data(ttl='1h', max_entries=100, show_spinner=False)
 def lookup_company_tickers(query, market):
     """Cache bounded company-name searches instead of repeating provider calls."""
@@ -124,36 +137,82 @@ def render_research_context(report, symbol):
     report_market = report.get('market', 'US')
     st.markdown('**Research context and uncertainty**')
     st.caption('These inputs help frame what to investigate. They are not a buy, sell, or price prediction.')
-    context_columns = st.columns(3)
-    earnings = research.get('earnings')
-    if earnings:
-        context_columns[0].metric(
-            'Next reported earnings',
-            earnings['date'][:10],
-            f"{earnings['days_until']} days away",
+    earnings = research.get('earnings') or {}
+    # Preserve the display of reports saved before last-quarter earnings was added.
+    next_earnings = earnings if earnings.get('date') else earnings.get('next')
+    last_earnings = earnings.get('last')
+    earnings_columns = st.columns(2)
+    if last_earnings:
+        reported_eps = last_earnings.get('reported_eps')
+        estimate_eps = last_earnings.get('estimated_eps')
+        surprise = last_earnings.get('surprise_pct')
+        eps_delta = (
+            f"Reported EPS {format_money(reported_eps, report_market)}"
+            if reported_eps is not None else 'Reported EPS unavailable'
         )
+        earnings_columns[0].metric('Last reported quarter', last_earnings['date'][:10], eps_delta)
+        if estimate_eps is not None:
+            earnings_columns[0].caption(
+                f"EPS estimate: {format_money(estimate_eps, report_market)}"
+            )
+        if surprise is not None:
+            earnings_columns[0].caption(f"EPS surprise: {surprise:+.1f}%")
+        if last_earnings.get('revenue') is not None:
+            earnings_columns[0].markdown(
+                f"**Revenue:** {format_large_money(last_earnings['revenue'], report_market)}"
+            )
+        else:
+            earnings_columns[0].caption('Revenue: Unavailable from the provider')
+        if last_earnings.get('net_profit') is not None:
+            earnings_columns[0].markdown(
+                f"**Net profit:** {format_large_money(last_earnings['net_profit'], report_market)}"
+            )
+        else:
+            earnings_columns[0].caption('Net profit: Unavailable from the provider')
     else:
-        context_columns[0].metric('Next reported earnings', 'Unavailable')
+        earnings_columns[0].metric('Last reported quarter', 'Unavailable')
+    if next_earnings:
+        earnings_columns[1].metric(
+            'Next quarter earnings',
+            next_earnings['date'][:10],
+            f"{next_earnings.get('days_until', 0)} days away",
+        )
+        if next_earnings.get('estimated_eps') is not None:
+            earnings_columns[1].markdown(
+                f"**EPS estimate:** {format_money(next_earnings['estimated_eps'], report_market)}"
+            )
+        else:
+            earnings_columns[1].caption('EPS estimate: Unavailable from the provider')
+        if next_earnings.get('revenue_estimate') is not None:
+            earnings_columns[1].markdown(
+                f"**Revenue estimate:** {format_large_money(next_earnings['revenue_estimate'], report_market)}"
+            )
+        else:
+            earnings_columns[1].caption('Revenue estimate: Unavailable from the provider')
+    else:
+        earnings_columns[1].metric('Next quarter earnings', 'Unavailable')
+
+    context_columns = st.columns(2)
     option_move = research.get('options_expected_move')
     if option_move:
-        context_columns[1].metric(
+        context_columns[0].metric(
             f"Options move to {option_move['expiration']}",
             f"±{format_money(option_move['expected_move_dollars'], report_market)}",
             f"±{option_move['expected_move_pct']:.1f}% implied",
             help='Approximation from the nearest at-the-money call and put. It is not a forecast or a guaranteed range.',
         )
     else:
-        context_columns[1].metric('Options-implied move', 'Unavailable')
+        context_columns[0].metric('Options-implied move', 'Unavailable')
     targets = research.get('analyst_targets')
     if targets:
-        context_columns[2].metric(
+        context_columns[1].metric(
             'Analyst target mean',
             format_money(targets['mean'], report_market),
             f"{(targets['mean'] / metrics['reference_price'] - 1) * 100:+.1f}% vs. last close",
             help='Published analyst targets can be stale or wrong and are not the app’s target or recommendation.',
         )
     else:
-        context_columns[2].metric('Analyst target mean', 'Unavailable')
+        context_columns[1].metric('Analyst target mean', 'Unavailable')
 
     market = research.get('market', [])
     if market:
@@ -579,6 +638,14 @@ if run and symbols:
         needs_ai_estimate = bool(
             existing_report and enabled and not existing_report.get('news_outlook')
         )
+        existing_earnings = (
+            existing_report.get('research', {}).get('earnings') or {}
+            if existing_report else {}
+        )
+        needs_earnings_refresh = bool(
+            existing_report
+            and existing_earnings.get('version') != 4
+        )
         if (
             existing_report
             and stored_data_symbol == expected_data_symbol
@@ -586,6 +653,7 @@ if run and symbols:
             and 'next_hour' in existing_report.get('metrics', {})
             and '126' in existing_report.get('metrics', {}).get('horizons', {})
             and not needs_ai_estimate
+            and not needs_earnings_refresh
         ):
             reused_symbols.append(symbol)
             continue

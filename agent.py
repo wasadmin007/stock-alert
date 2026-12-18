@@ -465,20 +465,105 @@ def options_expected_move(ticker, reference_price, now):
         return None
 
 
+def earnings_context(ticker, now):
+    """Return the most recent reported and next scheduled earnings events."""
+    try:
+        earnings = ticker.get_earnings_dates(limit=12)
+    except Exception:
+        earnings = None
+
+    current = pd.Timestamp(now)
+    if current.tzinfo is None:
+        current = current.tz_localize('UTC')
+    else:
+        current = current.tz_convert('UTC')
+
+    def number(row, field):
+        try:
+            value = float(row.get(field))
+            return value if math.isfinite(value) else None
+        except (TypeError, ValueError):
+            return None
+
+    events = []
+    if earnings is not None and not earnings.empty:
+        for date, row in earnings.sort_index().iterrows():
+            try:
+                event_date = pd.Timestamp(date)
+                if event_date.tzinfo is None:
+                    event_date = event_date.tz_localize('UTC')
+                else:
+                    event_date = event_date.tz_convert('UTC')
+            except (TypeError, ValueError):
+                continue
+            events.append({
+                'date': event_date.isoformat(),
+                'reported_eps': number(row, 'Reported EPS'),
+                'estimated_eps': number(row, 'EPS Estimate'),
+                'surprise_pct': number(row, 'Surprise(%)'),
+                '_timestamp': event_date,
+            })
+    past = [event for event in events if event['_timestamp'] < current]
+    future = [event for event in events if event['_timestamp'] >= current]
+    last_event = past[-1] if past else None
+    next_event = future[0] if future else None
+    if last_event:
+        last_event.pop('_timestamp')
+    if next_event:
+        next_event['days_until'] = int((next_event['_timestamp'].date() - now.date()).days)
+        next_event.pop('_timestamp')
+    try:
+        income_statement = ticker.quarterly_income_stmt
+        if income_statement is not None and not income_statement.empty:
+            statement_periods = [
+                pd.Timestamp(period) for period in income_statement.columns
+                if not pd.isna(period)
+            ]
+            if not last_event and statement_periods:
+                last_event = {
+                    'date': max(statement_periods).isoformat(),
+                    'reported_eps': None,
+                    'estimated_eps': None,
+                    'surprise_pct': None,
+                }
+            statement_fields = {
+                'revenue': ('Total Revenue',),
+                'net_profit': ('Net Income', 'Net Income Common Stockholders'),
+            }
+            for output_field, candidates in statement_fields.items():
+                statement_field = next(
+                    (field for field in candidates if field in income_statement.index),
+                    None,
+                )
+                if not statement_field:
+                    continue
+                reported_values = [
+                    (pd.Timestamp(period), value)
+                    for period, value in income_statement.loc[statement_field].items()
+                    if number({'value': value}, 'value') is not None
+                ]
+                if reported_values:
+                    _, value = max(reported_values, key=lambda item: item[0])
+                    last_event[output_field] = number({'value': value}, 'value')
+    except (AttributeError, KeyError, TypeError, ValueError):
+        pass
+    try:
+        revenue_estimates = ticker.get_revenue_estimate()
+        if (
+            next_event and revenue_estimates is not None and not revenue_estimates.empty
+            and '+1q' in revenue_estimates.index
+        ):
+            next_event['revenue_estimate'] = number(revenue_estimates.loc['+1q'], 'avg')
+    except (AttributeError, KeyError, TypeError, ValueError):
+        pass
+    return {'last': last_event, 'next': next_event, 'version': 4}
+
+
 def research_context(symbol, ticker, company_info, reference_price, now, market='US'):
     """Collect optional research inputs. Missing provider data is normal."""
-    context = {'market': market_context(ticker, company_info, market), 'earnings': None, 'analyst_targets': None,
+    context = {'market': market_context(ticker, company_info, market), 'earnings': earnings_context(ticker, now), 'analyst_targets': None,
                'eps_revisions': None, 'options_expected_move': options_expected_move(ticker, reference_price, now),
                'related_symbols': list(RELATED_COMPANIES.get(symbol.upper(), ())) if market == 'US' else [], 'research_prompts': []}
-    try:
-        earnings = ticker.get_earnings_dates(limit=8)
-        if earnings is not None and not earnings.empty:
-            future = earnings[earnings.index >= pd.Timestamp(now)]
-            if not future.empty:
-                date = future.index[0]
-                context['earnings'] = {'date': date.isoformat(), 'days_until': int((date.date() - now.date()).days)}
-    except Exception:
-        pass
     try:
         targets = ticker.analyst_price_targets or {}
         mean = targets.get('mean')
@@ -500,7 +585,7 @@ def research_context(symbol, ticker, company_info, reference_price, now, market=
             }
     except Exception:
         pass
-    if context['earnings'] and context['earnings']['days_until'] <= 21:
+    if context['earnings']['next'] and context['earnings']['next']['days_until'] <= 21:
         context['research_prompts'].append('Earnings are near: compare the reported results and guidance with consensus estimates.')
     if context['options_expected_move']:
         context['research_prompts'].append('Options imply a possible move by the selected expiry; it is a pricing input, not a directional forecast.')
