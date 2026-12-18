@@ -683,10 +683,18 @@ if symbols and view_mode == 'Desktop':
                         '21': 'About one trading month',
                         '126': 'About six trading months',
                     }
-                    scenario_cols = st.columns(4)
-                    for column, horizon_key in zip(scenario_cols, ('1', '5', '21', '126')):
-                        with column.container(border=True):
-                            render_historical_scenario_card(metrics, horizon_key, scenario_labels[horizon_key], report_market)
+                    # Two wide cards per row prevent full price values from
+                    # truncating on desktop when a stock has a high nominal price.
+                    for horizon_pair in (('1', '5'), ('21', '126')):
+                        scenario_cols = st.columns(2)
+                        for column, horizon_key in zip(scenario_cols, horizon_pair):
+                            with column.container(border=True):
+                                if horizon_key in metrics.get('horizons', {}):
+                                    render_historical_scenario_card(
+                                        metrics, horizon_key, scenario_labels[horizon_key], report_market,
+                                    )
+                                else:
+                                    st.caption('Scenario will appear after the next analysis refresh.')
                     render_research_context(report, symbol)
                 else:
                     st.caption('No saved metrics yet. Analyze the watchlist to load this stock.')
@@ -726,27 +734,33 @@ if symbols and view_mode == 'Desktop':
             metrics = report['metrics']
             report_market = report.get('market', market)
             st.markdown('**Estimated closes from past price changes**')
-            estimate_cols = st.columns(4)
-            for column, horizon_key, label in zip(
-                estimate_cols,
-                ('1', '5', '21', '126'),
-                ('Next trading day', 'Next trading week', 'About one trading month', 'About six trading months'),
-            ):
-                horizon = metrics['horizons'][horizon_key]
-                column.metric(
-                    label,
-                    format_money(horizon['median'], report_market),
-                    f"{horizon['median_return_pct']:+.2f}% vs. last close",
-                )
-                column.caption(
-                    f"Middle result: {format_money(horizon['median'], report_market)}. Lower-side scenario: {format_money(horizon['low'], report_market)} "
-                    f"({format_money(horizon['low'] - metrics['reference_price'], report_market, signed=True)}); upper-side scenario: "
-                    f"{format_money(horizon['high'], report_market)} ({format_money(horizon['high'] - metrics['reference_price'], report_market, signed=True)}). "
-                    f"These are the 10th and 90th percentiles of {horizon['observations']} past price-change windows. "
-                    f"Historically, moves of {horizon['threshold_pct']:.0f}% or more occurred "
-                    f"{horizon['sharp_decline_frequency_pct']:.1f}% down and "
-                    f"{horizon['sharp_rise_frequency_pct']:.1f}% up. These are historical counts, not odds."
-                )
+            detail_labels = {
+                '1': 'Next trading day',
+                '5': 'Next trading week',
+                '21': 'About one trading month',
+                '126': 'About six trading months',
+            }
+            for horizon_pair in (('1', '5'), ('21', '126')):
+                estimate_cols = st.columns(2)
+                for column, horizon_key in zip(estimate_cols, horizon_pair):
+                    if horizon_key not in metrics.get('horizons', {}):
+                        column.caption('Scenario will appear after the next analysis refresh.')
+                        continue
+                    horizon = metrics['horizons'][horizon_key]
+                    column.metric(
+                        detail_labels[horizon_key],
+                        format_money(horizon['median'], report_market),
+                        f"{horizon['median_return_pct']:+.2f}% vs. last close",
+                    )
+                    column.caption(
+                        f"Middle result: {format_money(horizon['median'], report_market)}. Lower-side scenario: {format_money(horizon['low'], report_market)} "
+                        f"({format_money(horizon['low'] - metrics['reference_price'], report_market, signed=True)}); upper-side scenario: "
+                        f"{format_money(horizon['high'], report_market)} ({format_money(horizon['high'] - metrics['reference_price'], report_market, signed=True)}). "
+                        f"These are the 10th and 90th percentiles of {horizon['observations']} past price-change windows. "
+                        f"Historically, moves of {horizon['threshold_pct']:.0f}% or more occurred "
+                        f"{horizon['sharp_decline_frequency_pct']:.1f}% down and "
+                        f"{horizon['sharp_rise_frequency_pct']:.1f}% up. These are historical counts, not odds."
+                    )
             st.caption('These values describe past price movement, not the maximum possible move or a reliable forecast. News, earnings, and market shocks can push prices outside them.')
             st.markdown('**Recent price signals**')
             st.write(
