@@ -41,11 +41,12 @@ def render_ticker_lookup(market, watchlist_key):
     result_key = f'ticker_lookup_results_{market}_{watchlist_key}'
     error_key = f'ticker_lookup_error_{market}_{watchlist_key}'
     with st.expander('Find ticker', icon=':material/search:'):
+        st.caption('Enter a company name to find its stock ticker, then select Add.')
         with st.form(f'ticker_lookup_form_{market}_{watchlist_key}', border=False):
             query = st.text_input(
                 'Company name',
                 key=f'ticker_lookup_query_{market}_{watchlist_key}',
-                placeholder='Search a company, e.g. Nvidia',
+                placeholder='Enter company name, e.g. Nvidia',
             )
             search = st.form_submit_button('Search', icon=':material/search:')
         if search:
