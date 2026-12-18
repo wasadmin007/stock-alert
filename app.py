@@ -779,4 +779,15 @@ if symbols and view_mode == 'Desktop':
                 icon=':material/download:',
             )
 
+with st.expander('About us', icon=':material/info:'):
+    st.write(
+        'Stock Intelligence is a market-research dashboard for reviewing price history, '
+        'market context, and recent company news across U.S., Canadian, and Indian equities.'
+    )
+    st.caption(
+        'Forecasts and AI-generated summaries are experimental research tools, not investment advice, '
+        'trading recommendations, or guarantees of future performance.'
+    )
+
 st.caption(f"Requests today: {request_count:,}")
+st.caption('© 2026 Stock Intelligence. All rights reserved.')
