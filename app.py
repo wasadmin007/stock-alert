@@ -697,6 +697,17 @@ if symbols and view_mode == 'Mobile' and mobile_results_active:
             format_money(metrics.get('latest_price', metrics['reference_price']), report_market),
             f"vs. completed close {format_money(metrics['reference_price'], report_market)}",
         )
+        if st.button(
+            'Price chart',
+            key=f'mobile_price_chart_{mobile_symbol}',
+            icon=':material/query_stats:',
+            width='stretch',
+        ):
+            show_price_chart(
+                mobile_symbol,
+                mobile_report.get('data_symbol', market_data_symbol(mobile_symbol, market)),
+                report_market,
+            )
         quick_metrics = st.columns(2)
         quick_metrics[0].metric('5-day change', f"{metrics['five_day_return_pct']:+.2f}%")
         quick_metrics[1].metric('RSI momentum', f"{metrics['rsi']:.1f} / 100")
