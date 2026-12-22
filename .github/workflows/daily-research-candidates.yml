@@ -1,0 +1,53 @@
+name: Daily market research screen
+
+on:
+  schedule:
+    - cron: '20 10 * * *'
+      timezone: America/New_York
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-market-research
+  cancel-in-progress: false
+
+jobs:
+  research-and-upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: prod
+    env:
+      PROJECT_DIR: ${{ github.workspace }}
+      S3_BUCKET: ${{ secrets.BUCKETNAME }}
+      AWS_REGION: us-east-2
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Build independent market research file
+        run: python research_candidates.py
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v6.3.2
+        with:
+          aws-access-key-id: ${{ secrets.AWSACCESSKEYID }}
+          aws-secret-access-key: ${{ secrets.AWSSECRETACCESSKEY }}
+          aws-region: us-east-2
+
+      - name: Upload market research JSON to S3
+        run: |
+          test -n "$S3_BUCKET" || { echo 'Set the BUCKETNAME secret in the prod environment.'; exit 1; }
+          chmod +x upload_research_candidates_s3.sh
+          bash ./upload_research_candidates_s3.sh
