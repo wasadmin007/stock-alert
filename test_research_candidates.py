@@ -42,6 +42,24 @@ class ResearchCandidatesTests(unittest.TestCase):
         self.assertEqual(candidates[0]['symbol'], 'AAA')
         self.assertIn('Reported quarterly revenue YoY: +100.0%', candidates[0]['reasons'])
 
+    def test_catalyst_score_includes_news_and_risk_flags(self):
+        pool = [{'symbol': 'AAA', 'price': 20, 'return_3m_pct': 10, 'return_6m_pct': 20, 'volume_ratio': 2}]
+        candidates = rank_fundamental_candidates(pool, {
+            'AAA': {
+                'revenue_growth_yoy_pct': 30,
+                'profit_growth_yoy_pct': -10,
+                'analyst_upside_pct': 25,
+                'cash_to_debt': .25,
+                'positive_news_terms': 2,
+                'negative_news_terms': 1,
+                'headlines': [{'title': 'AAA wins contract', 'source': 'Example', 'url': ''}],
+            },
+        })
+
+        self.assertIn('Published analyst mean target vs. price: +25.0%', candidates[0]['reasons'])
+        self.assertIn('reported quarterly net profit declined year over year', candidates[0]['risk_flags'])
+        self.assertEqual(candidates[0]['headlines'][0]['title'], 'AAA wins contract')
+
     @patch('research_candidates.requests.get')
     def test_load_latest_research_reads_published_json(self, mock_get):
         response = Mock()

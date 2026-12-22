@@ -500,7 +500,7 @@ def render_sidebar_movers():
 
 def render_growth_research_candidates():
     """Show the separate market-wide research screen, not daily gainers."""
-    with st.expander('High-growth research candidates', icon=':material/manage_search:'):
+    with st.expander('Six-month catalyst research candidates', icon=':material/manage_search:'):
         scan = load_growth_research_candidates()
         if not scan:
             st.caption(
@@ -531,6 +531,16 @@ def render_growth_research_candidates():
             )
             for reason in row.get('reasons', []):
                 st.caption(reason)
+            for risk_flag in row.get('risk_flags', []):
+                st.warning(risk_flag, icon=':material/warning:')
+            for headline in row.get('headlines', []):
+                title = headline.get('title', '')
+                source = headline.get('source', 'News provider')
+                url = headline.get('url', '')
+                if url:
+                    st.caption(f"[{title}]({url}) — {source}")
+                else:
+                    st.caption(f"{title} — {source}")
         if scan.get('failed_batches'):
             st.warning(
                 f"{scan['failed_batches']} market-data batches failed, so this is a partial screen.",
