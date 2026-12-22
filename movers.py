@@ -76,6 +76,137 @@ def rank_movers(history, symbols):
     return sorted(rows, key=lambda row: (row['percent_change'], row['dollar_change']), reverse=True)
 
 
+def rank_growth_research_candidates(movers, limit=10):
+    """Return up to ten daily momentum candidates without forecasting returns.
+
+    The inputs are deliberately limited to published price facts so the screen
+    remains a research starting point rather than a price-target model.
+    """
+    candidates = []
+    for row in movers:
+        try:
+            price = float(row['price'])
+            percent_change = float(row['percent_change'])
+            dollar_change = float(row['dollar_change'])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if percent_change <= 0 or dollar_change <= 0:
+            continue
+        candidates.append({
+            'symbol': str(row.get('symbol', '')).upper(),
+            'price': price,
+            'percent_change': percent_change,
+            'dollar_change': dollar_change,
+            'reason': (
+                'Screened for positive daily momentum: +{:.2f}% and +'
+                + '$'
+                + '{:,.2f} today'
+            ).format(percent_change, dollar_change),
+            'lower_priced': price < 5,
+        })
+    return sorted(
+        candidates,
+        key=lambda row: (row['percent_change'], row['dollar_change']),
+        reverse=True,
+    )[:limit]
+
+
+def fetch_candidate_headlines(symbols):
+    """Get one recent provider headline per candidate for research context.
+
+    Headlines are shown as items to investigate, never as a claimed cause of a
+    price move. Calls are intentionally sequential and bounded by the ten
+    displayed candidates.
+    """
+    import yfinance as yf
+
+    headlines = {}
+    for symbol in symbols[:10]:
+        try:
+            items = yf.Ticker(symbol).get_news(count=3) or []
+        except Exception:
+            continue
+        for item in items:
+            content = item.get('content') if isinstance(item, dict) else None
+            content = content if isinstance(content, dict) else item
+            if not isinstance(content, dict):
+                continue
+            title = str(content.get('title') or '').strip()
+            provider = content.get('provider') or {}
+            source = (
+                str(provider.get('displayName') or '').strip()
+                if isinstance(provider, dict) else ''
+            ) or str(content.get('publisher') or '').strip() or 'News provider'
+            if title:
+                headlines[str(symbol).upper()] = {'title': title, 'source': source}
+                break
+    return headlines
+
+
+def _year_over_year_change(statement, field):
+    """Calculate latest quarterly year-over-year change from an income statement."""
+    if statement is None or statement.empty or field not in statement.index:
+        return None
+    values = []
+    for period, value in statement.loc[field].items():
+        try:
+            value = float(value)
+            if value == 0:
+                continue
+            values.append((pd.Timestamp(period), value))
+        except (TypeError, ValueError):
+            continue
+    values.sort(key=lambda item: item[0])
+    if len(values) < 5 or values[-5][1] == 0:
+        return None
+    return (values[-1][1] / values[-5][1] - 1) * 100
+
+
+def build_fundamental_research_candidates(movers, limit=10, pause_seconds=.25):
+    """Enrich a bounded daily-momentum pool with quarterly fundamental facts.
+
+    The source pool is the published top-50 movers; this is not an all-market
+    forecast or a claim that any candidate will achieve a particular return.
+    """
+    import yfinance as yf
+
+    candidates = []
+    for row in movers[:50]:
+        symbol = str(row.get('symbol', '')).upper()
+        if not symbol:
+            continue
+        try:
+            statement = yf.Ticker(symbol).quarterly_income_stmt
+            revenue_growth = _year_over_year_change(statement, 'Total Revenue')
+            profit_growth = _year_over_year_change(statement, 'Net Income')
+        except Exception:
+            revenue_growth = profit_growth = None
+        momentum = float(row.get('percent_change', 0) or 0)
+        score = min(momentum, 30) * .2
+        reasons = [f"Daily momentum: {momentum:+.2f}%"]
+        if revenue_growth is not None:
+            score += max(min(revenue_growth, 100), -100) * .45
+            reasons.append(f"Quarterly revenue YoY: {revenue_growth:+.1f}%")
+        if profit_growth is not None:
+            score += max(min(profit_growth, 100), -100) * .35
+            reasons.append(f"Quarterly net profit YoY: {profit_growth:+.1f}%")
+        if revenue_growth is not None or profit_growth is not None:
+            candidates.append({
+                **row,
+                'research_score': round(score, 2),
+                'revenue_growth_yoy_pct': revenue_growth,
+                'profit_growth_yoy_pct': profit_growth,
+                'reasons': reasons,
+            })
+        if pause_seconds:
+            sleep(pause_seconds)
+    return sorted(
+        candidates,
+        key=lambda item: (item['research_score'], item['percent_change']),
+        reverse=True,
+    )[:limit]
+
+
 def scan_us_movers(batch_size=25, pause_seconds=2, max_symbols=None):
     """Scan listed U.S. equities in batches; Yahoo may throttle or omit symbols."""
     import yfinance as yf
@@ -105,12 +236,18 @@ def scan_us_movers(batch_size=25, pause_seconds=2, max_symbols=None):
         if pause_seconds and start + batch_size < len(symbols):
             sleep(pause_seconds)
     movers = sorted(ranked, key=lambda row: (row['percent_change'], row['dollar_change']), reverse=True)[:50]
+    research_candidates = build_fundamental_research_candidates(movers)
     result = {
         'generated_utc': datetime.now(timezone.utc).isoformat(),
         'universe_count': len(symbols),
         'listed_count': listed_count,
         'failed_batches': failed_batches,
         'movers': movers,
+        'research_candidates': research_candidates,
+        'research_method': (
+            'Ranks the daily top-50 mover pool using reported quarterly revenue and net-profit '
+            'year-over-year growth plus daily price momentum. It is a research screen, not a forecast.'
+        ),
         'warning': 'Best-effort Yahoo Finance scan. Results may be delayed, incomplete, or rate-limited.',
     }
     MOVERS.write_text(json.dumps(result, indent=2), encoding='utf-8')

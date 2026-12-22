@@ -16,6 +16,7 @@ from agent import (
 )
 from monitor import evaluate
 from movers import load_latest_movers
+from research_candidates import load_latest_research
 from visitors import record_daily_request
 
 st.set_page_config(page_title='Stock Intelligence', page_icon=':material/monitoring:', layout='wide')
@@ -354,6 +355,12 @@ def load_sidebar_movers():
     return load_latest_movers()
 
 
+@st.cache_data(ttl='30m', show_spinner=False)
+def load_growth_research_candidates():
+    """Read the separate daily market-research file without repeated S3 calls."""
+    return load_latest_research()
+
+
 @st.cache_data(ttl='5m', show_spinner=False)
 def load_price_chart(data_symbol, period, interval):
     """Load a bounded price series for the on-demand chart dialog."""
@@ -491,6 +498,47 @@ def render_sidebar_movers():
     st.caption(scan.get('warning', ''))
 
 
+def render_growth_research_candidates():
+    """Show the separate market-wide research screen, not daily gainers."""
+    with st.expander('High-growth research candidates', icon=':material/manage_search:'):
+        scan = load_growth_research_candidates()
+        if not scan:
+            st.caption(
+                'The separate market-research file is unavailable. Run research_candidates.py '
+                'and upload research_candidates.json to S3.'
+            )
+            return
+        st.caption(
+            scan.get(
+                'method',
+                'Separate market research file with quarterly fundamental and medium-term price facts.',
+            )
+        )
+        st.caption(
+            f"Latest scan: {scan.get('generated_utc', 'unknown time')[:16].replace('T', ' ')} UTC · "
+            f"{scan.get('universe_count', 0):,} symbols scanned · "
+            f"{scan.get('financials_checked', 0):,} financial statements checked"
+        )
+        candidates = scan.get('candidates', [])
+        if not candidates:
+            st.caption('No candidates with enough reported financial facts were found in this run.')
+            return
+        for rank, row in enumerate(candidates, start=1):
+            st.markdown(f"**{rank}. {row['symbol']}**")
+            st.caption(
+                f"{format_money(row['price'])} · {row['return_3m_pct']:+.1f}% in 3 months · "
+                f"{row['return_6m_pct']:+.1f}% in 6 months"
+            )
+            for reason in row.get('reasons', []):
+                st.caption(reason)
+        if scan.get('failed_batches'):
+            st.warning(
+                f"{scan['failed_batches']} market-data batches failed, so this is a partial screen.",
+                icon=':material/warning:',
+            )
+        st.caption(scan.get('warning', ''))
+
+
 st.subheader('Stock intelligence', icon=':material/monitoring:')
 request_count = record_daily_request()
 try:
@@ -555,6 +603,7 @@ with st.sidebar:
 
     if market == 'US':
         render_sidebar_movers()
+        render_growth_research_candidates()
     else:
         st.caption('Daily top-gainers data is currently available for U.S. equities only.')
 
