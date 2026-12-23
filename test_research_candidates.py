@@ -59,6 +59,7 @@ class ResearchCandidatesTests(unittest.TestCase):
         self.assertIn('Published analyst mean target vs. price: +25.0%', candidates[0]['reasons'])
         self.assertIn('reported quarterly net profit declined year over year', candidates[0]['risk_flags'])
         self.assertEqual(candidates[0]['headlines'][0]['title'], 'AAA wins contract')
+        self.assertEqual(candidates[0]['six_month_outlook']['label'], 'Mixed outlook')
 
     @patch('research_candidates.requests.get')
     def test_load_latest_research_reads_published_json(self, mock_get):

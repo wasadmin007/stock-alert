@@ -123,6 +123,29 @@ def summarize_news(items, max_items=3):
     return {'headlines': headlines, 'positive_news_terms': positive, 'negative_news_terms': negative}
 
 
+def six_month_outlook(score, risk_flags, analyst_upside_pct=None):
+    """Describe a six-month scenario outlook without claiming a price prediction.
+
+    A score is evidence-weighted, not calibrated probability. The text makes
+    the conditions and counter-evidence visible instead of implying certainty.
+    """
+    if score >= 90 and len(risk_flags) <= 1:
+        label = 'Favorable catalyst outlook'
+        detail = 'Several available factors are supportive if the identified catalysts materialize.'
+    elif score >= 45:
+        label = 'Mixed-to-favorable outlook'
+        detail = 'Supportive factors exist, but the evidence is incomplete or has material counter-risks.'
+    elif score >= 0:
+        label = 'Mixed outlook'
+        detail = 'Current factors do not establish a clear six-month direction.'
+    else:
+        label = 'Cautious outlook'
+        detail = 'Available risks currently outweigh the supportive factors in this screen.'
+    if analyst_upside_pct is not None:
+        detail += ' Analyst targets are typically longer-horizon opinions and are not a six-month price forecast.'
+    return {'label': label, 'detail': detail}
+
+
 def rank_fundamental_candidates(pool, financial_facts, limit=10):
     """Rank forward research candidates using public catalysts and risk facts.
 
@@ -177,6 +200,7 @@ def rank_fundamental_candidates(pool, financial_facts, limit=10):
             risk_flags.append('cash is less than half of reported debt')
         if analyst_upside is not None and analyst_upside < 0:
             risk_flags.append('published analyst mean target is below current price')
+        outlook = six_month_outlook(score, risk_flags, analyst_upside)
         candidates.append({
             **row,
             'research_score': round(score, 2),
@@ -187,6 +211,7 @@ def rank_fundamental_candidates(pool, financial_facts, limit=10):
             'headlines': facts.get('headlines', []),
             'analyst_upside_pct': analyst_upside,
             'cash_to_debt': cash_to_debt,
+            'six_month_outlook': outlook,
         })
     return sorted(candidates, key=lambda row: row['research_score'], reverse=True)[:limit]
 
@@ -281,7 +306,8 @@ def scan_market_research(batch_size=25, pause_seconds=2, pool_size=180, max_symb
             'liquidity and 3-/6-month price facts, then checks a broad technical pool for reported '
             'quarterly revenue/profit growth, cash-to-debt, analyst mean target versus price when '
             'available, and recent Yahoo news headlines. It is not based on daily top gainers, a '
-            'price forecast, a probability, or a promised return.'
+            'price forecast, a calibrated probability, or a promised return. The six-month outlook '
+            'is a conditional scenario summary, not a price target.'
         ),
         'warning': 'Best-effort Yahoo Finance scan. Data may be delayed, incomplete, or rate-limited.',
     }

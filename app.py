@@ -529,6 +529,13 @@ def render_growth_research_candidates():
                 f"{format_money(row['price'])} · {row['return_3m_pct']:+.1f}% in 3 months · "
                 f"{row['return_6m_pct']:+.1f}% in 6 months"
             )
+            outlook = row.get('six_month_outlook', {})
+            if outlook:
+                st.info(
+                    outlook.get('detail', ''),
+                    title=f"Six-month outlook: {outlook.get('label', 'Unavailable')}",
+                    icon=':material/insights:',
+                )
             for reason in row.get('reasons', []):
                 st.caption(reason)
             for risk_flag in row.get('risk_flags', []):
