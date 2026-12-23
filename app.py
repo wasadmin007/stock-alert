@@ -526,9 +526,21 @@ def render_growth_research_candidates():
         for rank, row in enumerate(candidates, start=1):
             st.markdown(f"**{rank}. {row['symbol']}**")
             st.caption(
-                f"{format_money(row['price'])} · {row['return_3m_pct']:+.1f}% in 3 months · "
-                f"{row['return_6m_pct']:+.1f}% in 6 months"
+                f"Current price: {format_money(row['price'])} · Past 3 months: {row['return_3m_pct']:+.1f}% · "
+                f"Past 6 months: {row['return_6m_pct']:+.1f}%"
             )
+            scenario = row.get('six_month_model_scenario')
+            if scenario:
+                st.info(
+                    (
+                        f"Central model value: {format_money(scenario['center_price'])}. "
+                        f"Scenario range: {format_money(scenario['low_price'])} to "
+                        f"{format_money(scenario['high_price'])}. This range is based on the screen's "
+                        f"signals and the stock's past volatility; it is not a guaranteed future price."
+                    ),
+                    title='Six-month model scenario',
+                    icon=':material/timeline:',
+                )
             outlook = row.get('six_month_outlook', {})
             if outlook:
                 st.info(

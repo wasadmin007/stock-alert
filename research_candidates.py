@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 from datetime import datetime, timezone
 import json
+import math
 from pathlib import Path
 from time import sleep
 
@@ -43,6 +44,12 @@ def rank_market_technical_pool(history, symbols, limit=120):
         return_3m = (close.iloc[-1] / close.iloc[-64] - 1) * 100
         average_volume = volume.iloc[-21:-1].mean()
         volume_ratio = volume.iloc[-1] / average_volume if average_volume > 0 else None
+        daily_returns = close.pct_change().dropna()
+        six_month_volatility = None
+        if not daily_returns.empty:
+            value = float(daily_returns.std() * math.sqrt(126) * 100)
+            if math.isfinite(value):
+                six_month_volatility = value
         # Medium-term momentum creates a broad research pool; it is not a
         # same-day gainer ranking and has no forecast interpretation.
         technical_score = min(max(return_6m, -100), 250) * .65 + min(max(return_3m, -100), 150) * .35
@@ -52,6 +59,7 @@ def rank_market_technical_pool(history, symbols, limit=120):
             'return_3m_pct': float(return_3m),
             'return_6m_pct': float(return_6m),
             'volume_ratio': float(volume_ratio) if volume_ratio is not None else None,
+            'six_month_volatility_pct': six_month_volatility,
             'technical_score': float(technical_score),
         })
     return sorted(rows, key=lambda row: row['technical_score'], reverse=True)[:limit]
@@ -75,7 +83,18 @@ def _bounded(value, minimum, maximum):
         value = float(value)
     except (TypeError, ValueError):
         return 0.0
+    if not math.isfinite(value):
+        return 0.0
     return min(max(value, minimum), maximum)
+
+
+def _valid_number(value):
+    """Return a finite float, or None when the source value is unusable."""
+    try:
+        value = float(value)
+    except (TypeError, ValueError):
+        return None
+    return value if math.isfinite(value) else None
 
 
 def _latest_statement_value(statement, fields):
@@ -88,7 +107,9 @@ def _latest_statement_value(statement, fields):
         values = statement.loc[field].dropna()
         if not values.empty:
             try:
-                return float(values.iloc[0])
+                value = _valid_number(values.iloc[0])
+                if value is not None:
+                    return value
             except (TypeError, ValueError):
                 continue
     return None
@@ -146,6 +167,30 @@ def six_month_outlook(score, risk_flags, analyst_upside_pct=None):
     return {'label': label, 'detail': detail}
 
 
+def six_month_model_scenario(price, score, volatility_pct):
+    """Make a bounded six-month scenario range, not a promised target price.
+
+    The center is a capped translation of the research score and the band uses
+    trailing price volatility. It deliberately has no probability claim.
+    """
+    price = _valid_number(price)
+    if price is None or price <= 0:
+        return None
+    center_return = _bounded(score / 4, -25, 30)
+    volatility = _valid_number(volatility_pct)
+    band = min(max(volatility if volatility is not None else 35, 15), 85) * .8
+    center_price = price * (1 + center_return / 100)
+    low_price = max(.01, price * (1 + (center_return - band) / 100))
+    high_price = price * (1 + (center_return + band) / 100)
+    return {
+        'center_price': round(center_price, 2),
+        'low_price': round(low_price, 2),
+        'high_price': round(high_price, 2),
+        'center_return_pct': round(center_return, 1),
+        'volatility_pct': round(_bounded(volatility_pct, 0, 999), 1),
+    }
+
+
 def rank_fundamental_candidates(pool, financial_facts, limit=10):
     """Rank forward research candidates using public catalysts and risk facts.
 
@@ -157,12 +202,12 @@ def rank_fundamental_candidates(pool, financial_facts, limit=10):
         facts = financial_facts.get(row['symbol'])
         if not facts:
             continue
-        revenue_growth = facts.get('revenue_growth_yoy_pct')
-        profit_growth = facts.get('profit_growth_yoy_pct')
+        revenue_growth = _valid_number(facts.get('revenue_growth_yoy_pct'))
+        profit_growth = _valid_number(facts.get('profit_growth_yoy_pct'))
         positive_news = _bounded(facts.get('positive_news_terms'), 0, 5)
         negative_news = _bounded(facts.get('negative_news_terms'), 0, 5)
-        analyst_upside = facts.get('analyst_upside_pct')
-        cash_to_debt = facts.get('cash_to_debt')
+        analyst_upside = _valid_number(facts.get('analyst_upside_pct'))
+        cash_to_debt = _valid_number(facts.get('cash_to_debt'))
         if revenue_growth is None and profit_growth is None and not facts.get('headlines'):
             continue
         score = _bounded(row['return_6m_pct'], -100, 250) * .12
@@ -174,21 +219,27 @@ def rank_fundamental_candidates(pool, financial_facts, limit=10):
         if cash_to_debt is not None:
             score += _bounded(cash_to_debt, 0, 3) * 3
         reasons = [
-            f"Six-month price return: {row['return_6m_pct']:+.1f}%",
-            f"Three-month price return: {row['return_3m_pct']:+.1f}%",
+            f"Past 6-month price movement: {row['return_6m_pct']:+.1f}%",
+            f"Past 3-month price movement: {row['return_3m_pct']:+.1f}%",
         ]
         if row.get('volume_ratio') is not None:
-            reasons.append(f"Latest volume: {row['volume_ratio']:.1f}× the prior 20-day average")
+            volume_ratio = row['volume_ratio']
+            if volume_ratio < 1:
+                reasons.append(f"Trading volume is about {(1 - volume_ratio) * 100:.0f}% below its 20-day average.")
+            else:
+                reasons.append(f"Trading volume is about {(volume_ratio - 1) * 100:.0f}% above its 20-day average.")
         if revenue_growth is not None:
             score += _bounded(revenue_growth, -100, 200) * .34
-            reasons.append(f"Reported quarterly revenue YoY: {revenue_growth:+.1f}%")
+            direction = 'grew' if revenue_growth >= 0 else 'declined'
+            reasons.append(f"Quarterly revenue {direction} {abs(revenue_growth):.1f}% from a year earlier.")
         if profit_growth is not None:
             score += _bounded(profit_growth, -100, 300) * .28
-            reasons.append(f"Reported quarterly net profit YoY: {profit_growth:+.1f}%")
+            direction = 'grew' if profit_growth >= 0 else 'declined'
+            reasons.append(f"Quarterly net profit {direction} {abs(profit_growth):.1f}% from a year earlier.")
         if analyst_upside is not None:
             reasons.append(f"Published analyst mean target vs. price: {analyst_upside:+.1f}%")
         if cash_to_debt is not None:
-            reasons.append(f"Cash-to-debt ratio: {cash_to_debt:.2f}")
+            reasons.append(f"The company has about ${cash_to_debt:.2f} in cash for every $1 of reported debt.")
         if positive_news:
             reasons.append(f"Recent headlines contain {int(positive_news)} positive catalyst term(s); verify the source.")
         risk_flags = []
@@ -197,10 +248,13 @@ def rank_fundamental_candidates(pool, financial_facts, limit=10):
         if profit_growth is not None and profit_growth < 0:
             risk_flags.append('reported quarterly net profit declined year over year')
         if cash_to_debt is not None and cash_to_debt < .5:
-            risk_flags.append('cash is less than half of reported debt')
+            risk_flags.append('Cash is less than $0.50 for every $1 of reported debt.')
         if analyst_upside is not None and analyst_upside < 0:
             risk_flags.append('published analyst mean target is below current price')
         outlook = six_month_outlook(score, risk_flags, analyst_upside)
+        scenario = six_month_model_scenario(
+            row['price'], score, row.get('six_month_volatility_pct'),
+        )
         candidates.append({
             **row,
             'research_score': round(score, 2),
@@ -212,6 +266,7 @@ def rank_fundamental_candidates(pool, financial_facts, limit=10):
             'analyst_upside_pct': analyst_upside,
             'cash_to_debt': cash_to_debt,
             'six_month_outlook': outlook,
+            'six_month_model_scenario': scenario,
         })
     return sorted(candidates, key=lambda row: row['research_score'], reverse=True)[:limit]
 

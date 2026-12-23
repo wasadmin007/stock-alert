@@ -40,7 +40,8 @@ class ResearchCandidatesTests(unittest.TestCase):
         })
 
         self.assertEqual(candidates[0]['symbol'], 'AAA')
-        self.assertIn('Reported quarterly revenue YoY: +100.0%', candidates[0]['reasons'])
+        self.assertIn('Quarterly revenue grew 100.0% from a year earlier.', candidates[0]['reasons'])
+        self.assertIsNotNone(candidates[0]['six_month_model_scenario'])
 
     def test_catalyst_score_includes_news_and_risk_flags(self):
         pool = [{'symbol': 'AAA', 'price': 20, 'return_3m_pct': 10, 'return_6m_pct': 20, 'volume_ratio': 2}]

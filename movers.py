@@ -4,6 +4,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from io import StringIO
 import json
+import math
 from pathlib import Path
 import re
 from time import sleep
@@ -151,7 +152,7 @@ def _year_over_year_change(statement, field):
     for period, value in statement.loc[field].items():
         try:
             value = float(value)
-            if value == 0:
+            if not math.isfinite(value) or value == 0:
                 continue
             values.append((pd.Timestamp(period), value))
         except (TypeError, ValueError):
