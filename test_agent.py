@@ -20,6 +20,7 @@ class AgentTests(unittest.TestCase):
         self.assertEqual(report['horizons']['63']['sessions'],63)
         self.assertEqual(report['horizons']['126']['sessions'],126)
         self.assertEqual(report['horizons']['126']['observations'],174)
+        self.assertEqual(report['horizons']['252']['sessions'],252)
     def test_declining(self):
         closes = 100 * .94 ** np.arange(100)
         report = statistics(pd.DataFrame({'Close':closes}))

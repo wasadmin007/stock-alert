@@ -349,6 +349,7 @@ def render_long_horizon_estimate_table(metrics, market):
         ('42', 'In 2 months'),
         ('63', 'In 3 months'),
         ('126', 'In 6 months'),
+        ('252', 'In 1 year'),
     )
     rows = []
     for key, label in horizon_definitions:
@@ -368,6 +369,43 @@ def render_long_horizon_estimate_table(metrics, market):
     st.caption(
         'These are median historical scenarios for each horizon, not news-based price targets or guarantees.'
     )
+
+
+def render_live_stock_cards(slot, symbols, reports, completed_symbols, failures, current_symbol=''):
+    """Paint completed results immediately; reserve remaining cards with skeletons."""
+    with slot.container():
+        for symbol in symbols:
+            with st.container(border=True):
+                if symbol in completed_symbols and symbol in reports:
+                    report = reports[symbol]
+                    metrics = report.get('metrics', {})
+                    report_market = report.get('market', 'US')
+                    st.subheader(symbol, icon=':material/check_circle:')
+                    columns = st.columns(3)
+                    columns[0].metric(
+                        'Latest price',
+                        format_money(metrics.get('latest_price', metrics.get('reference_price', 0)), report_market),
+                    )
+                    columns[1].metric(
+                        'Next-day estimate',
+                        'Ready' if report.get('news_outlook') else 'Unavailable',
+                    )
+                    columns[2].metric(
+                        'Next-week estimate',
+                        'Ready' if report.get('next_week_news_outlook') else 'Unavailable',
+                    )
+                elif symbol in failures:
+                    st.subheader(symbol, icon=':material/error:')
+                    st.error(f"Analysis failed: {failures[symbol]}")
+                else:
+                    st.subheader(symbol, icon=':material/sync:')
+                    if symbol == current_symbol:
+                        st.caption('Loading analysis…')
+                    if hasattr(st, 'skeleton'):
+                        with st.skeleton(height=88):
+                            st.empty()
+                    else:
+                        st.info('Waiting for this stock to load…', icon=':material/hourglass_top:')
 
 
 def render_news_estimate_message(outlook, metrics, market):
@@ -754,6 +792,9 @@ failures = {}
 if run and symbols:
     reused_symbols = []
     refreshed_symbols = []
+    completed_symbols = []
+    live_cards_slot = st.empty()
+    render_live_stock_cards(live_cards_slot, symbols, reports, completed_symbols, failures, symbols[0])
     for symbol in symbols:
         existing_report = reports.get(symbol)
         expected_data_symbol = market_data_symbol(symbol, market)
@@ -780,12 +821,15 @@ if run and symbols:
             and stored_data_symbol == expected_data_symbol
             and report_is_fresh(existing_report)
             and 'next_hour' in existing_report.get('metrics', {})
-            and '126' in existing_report.get('metrics', {}).get('horizons', {})
+            and '252' in existing_report.get('metrics', {}).get('horizons', {})
             and not needs_ai_estimate
             and not needs_earnings_refresh
         ):
             reused_symbols.append(symbol)
+            completed_symbols.append(symbol)
+            render_live_stock_cards(live_cards_slot, symbols, reports, completed_symbols, failures)
             continue
+        render_live_stock_cards(live_cards_slot, symbols, reports, completed_symbols, failures, symbol)
         with st.spinner(f'Analyzing {symbol}…'):
             try:
                 report = analyze(
@@ -800,7 +844,13 @@ if run and symbols:
                 refreshed_symbols.append(symbol)
             except Exception as exc:
                 failures[symbol] = str(exc)
+        completed_symbols.append(symbol)
+        # Preserve each completed result immediately so an interrupted or slow
+        # later ticker does not hide the work already finished.
+        st.session_state['reports_by_symbol'] = reports
+        render_live_stock_cards(live_cards_slot, symbols, reports, completed_symbols, failures)
     st.session_state['reports_by_symbol'] = reports
+    live_cards_slot.empty()
     if view_mode == 'Mobile':
         st.session_state['mobile_results_active'] = True
         mobile_results_active = True
