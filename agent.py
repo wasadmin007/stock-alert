@@ -776,12 +776,30 @@ def analyze(symbol, model=None, ollama_base_url=None, ollama_api_key=None, marke
         )
         if hourly_err:
             warnings.append(f'Next-hour news estimate unavailable: {hourly_err}')
+    next_week_news_outlook = None
+    if model and metrics.get('horizons', {}).get('5'):
+        weekly = metrics['horizons']['5']
+        weekly_metrics = {
+            'reference_price': metrics['reference_price'],
+            'historical_median_price': weekly['median'],
+            'historical_median_return_pct': weekly['median_return_pct'],
+            'historical_observations': weekly['observations'],
+            'five_day_return_pct': metrics['five_day_return_pct'],
+            'volatility_annualized_pct': metrics['volatility_annualized_pct'],
+        }
+        _, next_week_news_outlook, weekly_err = ai_analysis(
+            symbol, news, weekly_metrics, model, ollama_base_url, ollama_api_key,
+            forecast_horizon='next five trading sessions',
+            historical_baseline='five-session historical median scenario',
+        )
+        if weekly_err:
+            warnings.append(f'Next-week news estimate unavailable: {weekly_err}')
     if not is_crypto and actual < expected:
         warnings.append(
             f'Yahoo has not published the {expected} daily close for {symbol}; '
             f'showing the latest available completed close from {actual} instead.'
         )
-    return dict(symbol=symbol, data_symbol=data_symbol, market=market, company_names=company_names, generated_utc=now.isoformat(), price_session=str(actual), metrics=metrics, news=news, related_news=related_news, research=context, ai=ai, news_outlook=news_outlook, next_hour_news_outlook=next_hour_news_outlook, warnings=warnings)
+    return dict(symbol=symbol, data_symbol=data_symbol, market=market, company_names=company_names, generated_utc=now.isoformat(), price_session=str(actual), metrics=metrics, news=news, related_news=related_news, research=context, ai=ai, news_outlook=news_outlook, next_hour_news_outlook=next_hour_news_outlook, next_week_news_outlook=next_week_news_outlook, warnings=warnings)
 
 
 def save_report(report):

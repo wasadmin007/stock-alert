@@ -297,6 +297,26 @@ def render_next_hour_news_estimate(outlook, metrics, market):
     )
 
 
+def render_next_week_news_estimate(outlook, metrics, market):
+    """Show the same cited AI estimate format for the next five trading sessions."""
+    if not outlook:
+        return
+    change = outlook['estimated_close'] - metrics['reference_price']
+    st.subheader('News-based next-week estimate', icon=':material/auto_awesome:')
+    st.metric(
+        'Estimated closing price',
+        format_money(outlook['estimated_close'], market),
+        f"{format_money(change, market, signed=True)} ({outlook['change_pct']:+.2f}%) vs. last close",
+        border=True,
+        help='Possible AI estimate grounded in recent ticker-matched headlines and five-session price history. It is informational only and not guaranteed.',
+    )
+    st.caption(
+        f"Why: {outlook['summary']} Headlines used: "
+        f"{', '.join(f'[{item_id}]' for item_id in outlook['news_ids'])}. "
+        'Possible price estimate based on available information; not investment advice or a guarantee.'
+    )
+
+
 def render_historical_scenario_card(metrics, horizon_key, label, market):
     """Render the detailed historical-range card used on mobile and desktop."""
     horizon = metrics['horizons'][horizon_key]
@@ -714,7 +734,10 @@ if run and symbols:
             if existing_report else None
         )
         needs_ai_estimate = bool(
-            existing_report and enabled and not existing_report.get('news_outlook')
+            existing_report and enabled and (
+                not existing_report.get('news_outlook')
+                or not existing_report.get('next_week_news_outlook')
+            )
         )
         existing_earnings = (
             existing_report.get('research', {}).get('earnings') or {}
@@ -793,7 +816,6 @@ if symbols and view_mode == 'Mobile' and mobile_results_active:
         render_next_hour_news_estimate(
             mobile_report.get('next_hour_news_outlook'), metrics, report_market,
         )
-
         outlook = mobile_report.get('news_outlook')
         if outlook:
             forecast_change = outlook['estimated_close'] - metrics['reference_price']
@@ -843,6 +865,10 @@ if symbols and view_mode == 'Mobile' and mobile_results_active:
                 )
             for warning in mobile_report.get('warnings', []):
                 st.warning(warning)
+
+        render_next_week_news_estimate(
+            mobile_report.get('next_week_news_outlook'), metrics, report_market,
+        )
 
         st.subheader('Historical price scenarios')
         horizon_labels = {
@@ -1007,6 +1033,9 @@ if symbols and view_mode == 'Desktop':
                         )
                         for warning in report.get('warnings', []):
                             st.warning(warning)
+                    render_next_week_news_estimate(
+                        report.get('next_week_news_outlook'), metrics, report_market,
+                    )
                     st.markdown('**Historical price scenarios**')
                     scenario_labels = {
                         '1': 'Next trading day',
