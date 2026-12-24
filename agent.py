@@ -164,7 +164,7 @@ def statistics(frame, reference=None):
     if volume_ratio is not None and volume_ratio >= 1.5 and daily.iloc[-1] < 0: signals.append('Down session on elevated volume')
     if daily.tail(20).std() > 1.5 * daily.tail(252).std(): signals.append('Recent volatility elevated versus historical baseline')
     horizons = {}
-    for days, threshold in [(1, .05), (5, .10), (21, .20), (126, .35)]:
+    for days, threshold in [(1, .05), (5, .10), (21, .20), (42, .25), (63, .30), (126, .35)]:
         returns = close.pct_change(days).dropna().tail(252)
         lo, mid, hi = returns.quantile([.10, .50, .90]).tolist()
         horizons[str(days)] = dict(sessions=days, threshold_pct=threshold*100, observations=len(returns),

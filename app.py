@@ -342,6 +342,34 @@ def render_historical_scenario_card(metrics, horizon_key, label, market):
     )
 
 
+def render_long_horizon_estimate_table(metrics, market):
+    """Render compact 1–6 month possible estimates from historical scenarios."""
+    horizon_definitions = (
+        ('21', 'Next month'),
+        ('42', 'In 2 months'),
+        ('63', 'In 3 months'),
+        ('126', 'In 6 months'),
+    )
+    rows = []
+    for key, label in horizon_definitions:
+        horizon = metrics.get('horizons', {}).get(key)
+        if not horizon:
+            continue
+        rows.append({
+            'Horizon': label,
+            'Possible estimate': format_money(horizon['median'], market),
+            'Change vs. last close': f"{horizon['median_return_pct']:+.2f}%",
+            'Historical positive periods': f"{horizon['positive_frequency_pct']:.0f}%",
+        })
+    if not rows:
+        return
+    st.subheader('Longer-term possible estimates', icon=':material/date_range:')
+    st.dataframe(pd.DataFrame(rows), hide_index=True, width='stretch')
+    st.caption(
+        'These are median historical scenarios for each horizon, not news-based price targets or guarantees.'
+    )
+
+
 def render_news_estimate_message(outlook, metrics, market):
     """Show the full narrative message alongside the compact estimate card."""
     estimate = outlook['estimated_close']
@@ -869,6 +897,7 @@ if symbols and view_mode == 'Mobile' and mobile_results_active:
         render_next_week_news_estimate(
             mobile_report.get('next_week_news_outlook'), metrics, report_market,
         )
+        render_long_horizon_estimate_table(metrics, report_market)
 
         st.subheader('Historical price scenarios')
         horizon_labels = {
@@ -1036,6 +1065,7 @@ if symbols and view_mode == 'Desktop':
                     render_next_week_news_estimate(
                         report.get('next_week_news_outlook'), metrics, report_market,
                     )
+                    render_long_horizon_estimate_table(metrics, report_market)
                     st.markdown('**Historical price scenarios**')
                     scenario_labels = {
                         '1': 'Next trading day',

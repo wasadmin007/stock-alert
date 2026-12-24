@@ -16,6 +16,8 @@ class AgentTests(unittest.TestCase):
         self.assertEqual(report['horizons']['1']['sharp_decline_frequency_pct'],0)
         self.assertEqual(report['horizons']['5']['observations'],252)
         self.assertEqual(report['horizons']['21']['observations'],252)
+        self.assertEqual(report['horizons']['42']['sessions'],42)
+        self.assertEqual(report['horizons']['63']['sessions'],63)
         self.assertEqual(report['horizons']['126']['sessions'],126)
         self.assertEqual(report['horizons']['126']['observations'],174)
     def test_declining(self):
