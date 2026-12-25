@@ -17,6 +17,8 @@ STATE = ROOT / 'alert_state.json'
 def evaluate(report, daily=5, weekly=10, min_score=3):
     """Momentum plus historical tail screen; thresholds in percent."""
     m = report['metrics']
+    if m.get('limited_history'):
+        return []
     p = m['adjusted_close']
     bullish = [(p > m['ma20'], 'above 20-session average'),
                (p > m['ma50'], 'above 50-session average'),

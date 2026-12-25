@@ -987,7 +987,11 @@ if symbols and view_mode == 'Mobile' and mobile_results_active:
                 report_market,
             )
         quick_metrics = st.columns(2)
-        quick_metrics[0].metric('5-day change', f"{metrics['five_day_return_pct']:+.2f}%")
+        five_day_change = metrics.get('five_day_return_pct')
+        quick_metrics[0].metric(
+            '5-day change',
+            f"{five_day_change:+.2f}%" if five_day_change is not None else 'Unavailable',
+        )
         quick_metrics[1].metric('RSI momentum', f"{metrics['rsi']:.1f} / 100")
         render_next_hour_scenario(metrics, report_market)
         render_next_hour_news_estimate(
@@ -1081,6 +1085,8 @@ if symbols and view_mode == 'Mobile' and mobile_results_active:
                 f"20-day average: {format_money(metrics['ma20'], report_market)}. "
                 f"50-day average: {format_money(metrics['ma50'], report_market)}. "
                 f"20-day price swings: {metrics['volatility_annualized_pct']:.1f}% annualized."
+                if metrics.get('volatility_annualized_pct') is not None
+                else '20-day price swings: unavailable due to limited price history.'
             )
             for flag in metrics['flags']:
                 st.warning(flag)
@@ -1153,7 +1159,11 @@ if symbols and view_mode == 'Desktop':
                         format_money(metrics.get('latest_price', metrics['reference_price']), report_market),
                         f"vs. close {format_money(metrics['reference_price'], report_market)}",
                     )
-                    metric_cols[1].metric('Change over 5 days', f"{metrics['five_day_return_pct']:+.2f}%")
+                    five_day_change = metrics.get('five_day_return_pct')
+                    metric_cols[1].metric(
+                        'Change over 5 days',
+                        f"{five_day_change:+.2f}%" if five_day_change is not None else 'Unavailable',
+                    )
                     metric_cols[2].metric(
                         'Momentum (RSI)',
                         f"{metrics['rsi']:.1f} / 100",
@@ -1161,7 +1171,8 @@ if symbols and view_mode == 'Desktop':
                     )
                     metric_cols[3].metric(
                         'Price swings (20 days)',
-                        f"{metrics['volatility_annualized_pct']:.1f}%",
+                        f"{metrics['volatility_annualized_pct']:.1f}%"
+                        if metrics.get('volatility_annualized_pct') is not None else 'Unavailable',
                         help='Annualized historical volatility. A higher number means larger recent price swings, not a direction.',
                     )
                     render_next_hour_scenario(metrics, report_market)
