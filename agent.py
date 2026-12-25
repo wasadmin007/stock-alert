@@ -153,12 +153,20 @@ def last_completed_session(now=None, market='US'):
 def statistics(frame, reference=None):
     close = frame['Close'].dropna().astype(float)
     close = close[close > 0]
-    if len(close) < 65:
-        raise ValueError('At least 65 valid daily closing prices are required')
+    if len(close) < 2:
+        raise ValueError('At least two valid daily closing prices are required')
     price = float(reference if reference is not None else close.iloc[-1])
     if not np.isfinite(price) or price <= 0:
         raise ValueError('Invalid reference price')
     daily = close.pct_change().dropna()
+    if len(close) < 65:
+        return dict(
+            reference_price=price, adjusted_close=float(close.iloc[-1]),
+            ma20=float(close.tail(20).mean()), ma50=float(close.tail(50).mean()),
+            rsi=50.0, volume_ratio=None, volatility_annualized_pct=None,
+            five_day_return_pct=None, last_return_pct=float(daily.iloc[-1] * 100),
+            flags=[], horizons={}, limited_history=True,
+        )
     delta = close.diff().dropna()
     gain = delta.clip(lower=0).ewm(alpha=1/14, adjust=False, min_periods=14).mean().iloc[-1]
     loss = (-delta.clip(upper=0)).ewm(alpha=1/14, adjust=False, min_periods=14).mean().iloc[-1]
@@ -736,6 +744,10 @@ def analyze(symbol, model=None, ollama_base_url=None, ollama_api_key=None, marke
     except Exception:
         metrics['next_hour'] = None
     warnings = []
+    if metrics.get('limited_history'):
+        warnings.append(
+            f'{symbol} has only {len(adjusted)} valid daily closes. Price, company, and news details are shown, but historical scenarios need at least 65 closes.'
+        )
     company_names = list(COMPANY_NAMES.get(symbol.upper(), ()))
     company_info = {}
     try:
