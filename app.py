@@ -50,8 +50,43 @@ def lookup_company_tickers(query, market):
     return lookup_tickers(query, market)
 
 
+def resolve_watchlist_symbols(text, market):
+    """Resolve comma-separated ticker symbols or company names for analysis."""
+    entries = [item.strip() for item in text.replace('\n', ',').split(',') if item.strip()]
+    symbols, resolved_names, unresolved = [], [], []
+    for entry in entries:
+        # Short, all-capital entries are treated as normal ticker symbols. Longer
+        # entries such as RELIANCE are looked up so a company name also works.
+        if entry == entry.upper() and len(entry) <= 5:
+            try:
+                symbols.extend(parse_symbols(entry, market))
+                continue
+            except ValueError:
+                pass
+        try:
+            matches = lookup_company_tickers(entry, market)
+        except Exception:
+            unresolved.append(f'{entry} (lookup temporarily unavailable)')
+            continue
+        if not matches:
+            unresolved.append(entry)
+            continue
+        normalized_entry = entry.upper()
+        selected = next(
+            (
+                item for item in matches
+                if normalized_entry in {item['symbol'].upper(), item['data_symbol'].upper()}
+            ),
+            matches[0],
+        )
+        symbols.append(selected['symbol'])
+        if selected['symbol'].casefold() != entry.casefold():
+            resolved_names.append(f"{entry} → {selected['symbol']}")
+    return list(dict.fromkeys(symbols)), resolved_names, unresolved
+
+
 def render_ticker_lookup(market, watchlist_key):
-    """Render a company search that adds an exchange-local ticker to the watchlist."""
+    """Render the separate company-name ticker finder."""
     result_key = f'ticker_lookup_results_{market}_{watchlist_key}'
     error_key = f'ticker_lookup_error_{market}_{watchlist_key}'
     with st.expander('Find ticker', icon=':material/search:'):
@@ -88,6 +123,52 @@ def render_ticker_lookup(market, watchlist_key):
             ):
                 st.session_state['ticker_lookup_pending'] = (watchlist_key, item['symbol'])
                 st.rerun()
+
+
+def apply_watchlist_suggestion(watchlist_key, symbol):
+    """Replace the active watchlist entry before its text widget is rendered."""
+    current_text = str(st.session_state.get(watchlist_key, ''))
+    prefix = current_text.replace('\n', ',').rsplit(',', 1)[0].strip()
+    st.session_state[watchlist_key] = f'{prefix}, {symbol}' if prefix else symbol
+
+
+def render_watchlist_suggestions(market, watchlist_key, text):
+    """Offer a ticker replacement for the final comma-separated watchlist entry."""
+    lookup_text = text.replace('\n', ',').rsplit(',', 1)[-1].strip()
+    if len(lookup_text) < 2:
+        return
+    try:
+        matches = lookup_company_tickers(lookup_text, market)
+    except Exception:
+        return
+    if not matches:
+        return
+    if lookup_text.upper() in {
+        value
+        for item in matches
+        for value in (item['symbol'].upper(), item['data_symbol'].upper())
+    }:
+        return
+    selected = st.selectbox(
+        'Possible companies',
+        options=matches,
+        index=None,
+        placeholder='Select the company you mean',
+        format_func=lambda item: (
+            f"{item['name']} ({item['symbol']})"
+            + (f" · {item['exchange']}" if item.get('exchange') else '')
+        ),
+        key=f'watchlist_suggestion_{market}_{watchlist_key}',
+    )
+    if selected:
+        st.button(
+            'Use selected company',
+            key=f'use_watchlist_suggestion_{market}_{watchlist_key}',
+            icon=':material/add:',
+            width='stretch',
+            on_click=apply_watchlist_suggestion,
+            args=(watchlist_key, selected['symbol']),
+        )
 
 
 @st.cache_data(ttl=60)
@@ -672,50 +753,63 @@ mobile_results_active = st.session_state.get('mobile_results_active', False)
 # News-based estimates are opt-out. Keep the model fixed in code so all
 # analyses use the configured local or cloud-appropriate model.
 st.session_state.setdefault('mobile_ai_enabled', True)
+lookup_autorun_key = None
 pending_ticker = st.session_state.pop('ticker_lookup_pending', None)
 if pending_ticker:
-    watchlist_key, ticker = pending_ticker
+    if isinstance(pending_ticker, dict):
+        watchlist_key = pending_ticker['watchlist_key']
+        ticker = pending_ticker['ticker']
+        analyze_now = bool(pending_ticker.get('analyze_now'))
+    else:
+        # Support any active session that was created before the direct-analysis flow.
+        watchlist_key, ticker = pending_ticker
+        analyze_now = False
     current_watchlist = str(st.session_state.get(watchlist_key, '')).strip()
-    st.session_state[watchlist_key] = (
+    st.session_state[watchlist_key] = ticker if analyze_now else (
         f'{current_watchlist}, {ticker}' if current_watchlist else ticker
     )
+    if analyze_now:
+        lookup_autorun_key = watchlist_key
 default_market = os.getenv('STOCK_APP_DEFAULT_MARKET', 'US')
 market_options = {'US': 'United States', 'Canada': 'Canada (TSX)', 'India': 'India (NSE)'}
 market_examples = {'US': 'NVDA, MSFT', 'Canada': 'SHOP, RY', 'India': 'RELIANCE, INFY'}
 if default_market not in market_options:
     default_market = 'US'
-with st.sidebar:
-    market = st.selectbox(
-        'Market',
-        options=list(market_options),
-        index=list(market_options).index(default_market),
-        format_func=market_options.get,
-        key='market_selector',
-        help='Enter local exchange tickers: SHOP or RY for Canada, and RELIANCE or INFY for India. The app adds Yahoo market suffixes automatically.',
+market = st.selectbox(
+    'Country / market',
+    options=list(market_options),
+    index=list(market_options).index(default_market),
+    format_func=market_options.get,
+    key='market_selector',
+    help='Enter local exchange tickers: SHOP or RY for Canada, and RELIANCE or INFY for India. The app adds Yahoo market suffixes automatically.',
+)
+if view_mode == 'Desktop':
+    stocks = st.text_input(
+        'Watchlist: company names or tickers',
+        key='desktop_watchlist',
+        placeholder=f"For example: Nvidia, Microsoft or {market_examples[market]}",
+        help='Separate stocks with commas. Company names are resolved to their exchange ticker before analysis.',
     )
-    if view_mode == 'Desktop':
-        stocks = st.text_input(
-            'Watchlist',
-            key='desktop_watchlist',
-            placeholder=f"Enter ticker(s) to watch, e.g. {market_examples[market]}",
-        )
-        render_ticker_lookup(market, 'desktop_watchlist')
-        enabled = st.checkbox(
-            'Use local Ollama for news-based estimate',
-            value=True,
-            key='desktop_ai_enabled',
-            help='Local runs use Ollama on this computer. Streamlit Cloud needs a remotely reachable Ollama server configured in app secrets.',
-        )
-        model = default_model
-        st.caption(f'AI model: {model}')
-        desktop_run = st.button('Analyze watchlist', type='primary', icon=':material/refresh:', width='stretch')
-        st.caption('For Streamlit Cloud, configure OLLAMA_BASE_URL in app secrets to point to a remote Ollama server. Otherwise, only historical context is shown.')
-    else:
-        stocks = st.session_state.get('mobile_watchlist', '')
-        enabled = st.session_state.get('mobile_ai_enabled', False)
-        model = default_model
-        desktop_run = False
+    render_watchlist_suggestions(market, 'desktop_watchlist', stocks)
+    render_ticker_lookup(market, 'desktop_watchlist')
+    enabled = st.checkbox(
+        'Use local Ollama for news-based estimate',
+        value=True,
+        key='desktop_ai_enabled',
+        help='Local runs use Ollama on this computer. Streamlit Cloud needs a remotely reachable Ollama server configured in app secrets.',
+    )
+    model = default_model
+    st.caption(f'AI model: {model}')
+    desktop_run = st.button('Analyze watchlist', type='primary', icon=':material/refresh:', width='stretch')
+    desktop_run = desktop_run or lookup_autorun_key == 'desktop_watchlist'
+    st.caption('For Streamlit Cloud, configure OLLAMA_BASE_URL in app secrets to point to a remote Ollama server. Otherwise, only historical context is shown.')
+else:
+    stocks = st.session_state.get('mobile_watchlist', '')
+    enabled = st.session_state.get('mobile_ai_enabled', False)
+    model = default_model
+    desktop_run = False
 
+with st.sidebar:
     if market == 'US':
         render_sidebar_movers()
         render_growth_research_candidates()
@@ -735,11 +829,12 @@ if view_mode == 'Mobile':
         st.subheader('Your watchlist')
         st.session_state.setdefault('mobile_watchlist', '')
         stocks = st.text_input(
-            'Stock symbols',
+            'Company names or tickers',
             key='mobile_watchlist',
-            placeholder=f"Enter ticker(s) to watch, e.g. {market_examples[market]}",
-            help='Enter ticker symbols separated by commas.',
+            placeholder=f"For example: Nvidia, Microsoft or {market_examples[market]}",
+            help='Separate stocks with commas. Company names are resolved to their exchange ticker before analysis.',
         )
+        render_watchlist_suggestions(market, 'mobile_watchlist', stocks)
         render_ticker_lookup(market, 'mobile_watchlist')
         enabled = st.toggle(
             'Use Ollama for news-based estimate',
@@ -754,16 +849,20 @@ if view_mode == 'Mobile':
             icon=':material/analytics:',
             width='stretch',
         )
+        mobile_run = mobile_run or lookup_autorun_key == 'mobile_watchlist'
     run = mobile_run
 else:
     run = desktop_run
 
 if stocks.strip():
-    try:
-        symbols = parse_symbols(stocks, market)
-    except ValueError as exc:
-        symbols = []
-        st.error(str(exc))
+    symbols, resolved_names, unresolved_names = resolve_watchlist_symbols(stocks, market)
+    if resolved_names:
+        st.caption(f"Resolved: {', '.join(resolved_names)}")
+    if unresolved_names:
+        st.warning(
+            f"Could not find: {', '.join(unresolved_names)}. "
+            'Check the spelling or enter the exchange ticker.'
+        )
 else:
     symbols = []
 
