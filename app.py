@@ -435,7 +435,10 @@ def render_long_horizon_estimate_table(metrics, market):
     rows = []
     for key, label in horizon_definitions:
         horizon = metrics.get('horizons', {}).get(key)
-        if not horizon:
+        if not horizon or any(
+            horizon.get(field) is None or not pd.notna(horizon.get(field))
+            for field in ('median', 'median_return_pct', 'positive_frequency_pct')
+        ):
             continue
         rows.append({
             'Horizon': label,
