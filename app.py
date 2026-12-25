@@ -670,7 +670,8 @@ def render_sidebar_movers():
 
 def render_growth_research_candidates():
     """Show the separate market-wide research screen, not daily gainers."""
-    with st.expander('Six-month catalyst research candidates', icon=':material/manage_search:'):
+    st.subheader('Six-month catalyst research candidates', icon=':material/manage_search:')
+    with st.expander('View research candidates', expanded=False):
         scan = load_growth_research_candidates()
         if not scan:
             st.caption(
@@ -814,8 +815,8 @@ else:
 
 with st.sidebar:
     if market == 'US':
-        render_sidebar_movers()
         render_growth_research_candidates()
+        render_sidebar_movers()
     else:
         st.caption('Daily top-gainers data is currently available for U.S. equities only.')
 
