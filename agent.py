@@ -88,7 +88,10 @@ def lookup_tickers(query, market='US'):
             continue
         data_symbol = str(quote.get('symbol') or '').strip().upper()
         quote_type = str(quote.get('quoteType') or '').upper()
-        if not data_symbol or quote_type not in {'EQUITY', 'ETF'}:
+        allowed_quote_types = {'EQUITY', 'ETF'}
+        if market == 'US':
+            allowed_quote_types.add('CRYPTOCURRENCY')
+        if not data_symbol or quote_type not in allowed_quote_types:
             continue
         if market != 'US' and not data_symbol.endswith(suffix):
             continue
