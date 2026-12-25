@@ -47,6 +47,20 @@ MARKETS = {
 }
 
 
+def json_safe(value):
+    """Replace non-finite provider values with JSON-safe nulls."""
+    if isinstance(value, dict):
+        return {str(key): json_safe(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [json_safe(item) for item in value]
+    if isinstance(value, (float, np.floating)):
+        number = float(value)
+        return number if math.isfinite(number) else None
+    if isinstance(value, np.integer):
+        return int(value)
+    return value
+
+
 def market_data_symbol(symbol, market='US'):
     normalized = symbol.strip().upper()
     if market not in MARKETS:
@@ -662,7 +676,7 @@ def ai_analysis(
         'Cite each news-based reason with its ID, such as [2]. Do not return a range, probabilities, markdown, or extra fields. '
         'This is a possible estimate based on supplied information, not investment advice or a guarantee. Do not give trading recommendations or invent facts.')
     data = json.dumps(
-        {'symbol': symbol, 'forecast_horizon': forecast_horizon, 'news': news, 'metrics': metrics},
+        json_safe({'symbol': symbol, 'forecast_horizon': forecast_horizon, 'news': news, 'metrics': metrics}),
         ensure_ascii=False, allow_nan=False,
     )
     try:
@@ -806,7 +820,7 @@ def save_report(report):
     REPORTS.mkdir(exist_ok=True)
     stamp = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')
     path = REPORTS / f"{report['symbol']}_{stamp}.json"
-    path.write_text(json.dumps(report, indent=2, ensure_ascii=False, allow_nan=False), encoding='utf-8')
+    path.write_text(json.dumps(json_safe(report), indent=2, ensure_ascii=False, allow_nan=False), encoding='utf-8')
     return path
 
 
